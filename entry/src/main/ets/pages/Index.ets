@@ -7,7 +7,7 @@
  */
 
 import DataManager from '../data/DataManager';
-import { Token, S, F } from '../common/styles';
+import { S, F } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { syncSystemBars } from '../common/SystemBarManager';
 import {
@@ -20,7 +20,7 @@ import {
 
 // 全局持久化状态初始化（应在应用入口最早执行）
 PersistentStorage.persistProp('darkMode', false);
-PersistentStorage.persistProp('currentTheme', 'blossomPink');
+PersistentStorage.persistProp('hapticsEnabled', true);
 
 type LoadStatus = 'LOADING' | 'EMPTY' | 'SUCCESS';
 
@@ -28,7 +28,6 @@ type LoadStatus = 'LOADING' | 'EMPTY' | 'SUCCESS';
 @Component
 struct Index {
   @StorageProp('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State status: LoadStatus = 'LOADING';
   @State statusMsg: string = '正在读取本机记录…';
   private timeoutId: number = -1;
@@ -161,10 +160,10 @@ struct Index {
         Text('MoodLite')
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
+          .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
         Text('轻心记')
           .fontSize(14)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+          .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
           .margin({ top: S.XS })
       }
       .width('100%')
@@ -178,35 +177,35 @@ struct Index {
           Image($r('app.media.app_icon'))
             .width(80).height(80)
             .objectFit(ImageFit.Contain)
-            .opacity(0.6)
+            .borderRadius(18)
           Text(this.statusMsg)
             .fontSize(F.CAPTION)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+            .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
             .margin({ top: S.MD })
         } else if (this.status === 'EMPTY') {
           // 兜底态 —— 即使数据为空，入口按钮必须可点
-          Image($r('app.media.img_home_cloud'))
-            .width(120).height(120)
+          Image($r('app.media.ml_empty')).invert(this.darkMode ? 1 : 0)
+            .width(58).height(58)
             .objectFit(ImageFit.Contain)
             .opacity(0.8)
             .margin({ bottom: S.MD })
           Text(this.statusMsg)
             .fontSize(F.BODY)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
             .margin({ bottom: S.XS })
           Text('本地数据尚未准备完成')
             .fontSize(F.CAPTION)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+            .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
             .margin({ top: S.XS, bottom: S.LG })
 
           Button('重试')
             .width(180).height(48)
-            .backgroundColor(resolveColors(this.darkMode, this.currentTheme).ACTION_BG)
+            .backgroundColor(resolveColors(this.darkMode).ACTION_BG)
             .borderRadius(24)
             .fontSize(F.BODY)
             .fontWeight(FontWeight.Medium)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).BTN_TEXT)
-            .shadow({ radius: 12, color: 'rgba(255,139,167,0.35)', offsetY: 6 })
+            .fontColor(resolveColors(this.darkMode).BTN_TEXT)
+            .shadow({ radius: 12, color: 'rgba(0,0,0,0.06)', offsetY: 6 })
             .onClick(() => {
               console.info('[MoodLite] Index EMPTY — retry initialization');
               this.initialize();
@@ -221,11 +220,11 @@ struct Index {
       // ====== 底部提示（始终可见） ======
       Text('每一次记录 都是你关心自己的方式')
         .fontSize(F.SMALL)
-        .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+        .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
         .textAlign(TextAlign.Center)
         .padding({ bottom: S.XL, left: S.LG, right: S.LG })
     }
     .width('100%').height('100%')
-    .backgroundColor(resolveColors(this.darkMode, this.currentTheme).BG)
+    .backgroundColor(resolveColors(this.darkMode).BG)
   }
 }

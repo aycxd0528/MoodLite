@@ -13,7 +13,6 @@ import { syncSystemBars } from '../common/SystemBarManager';
 @CustomDialog
 struct DeleteConfirmDialog {
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   controller: CustomDialogController = new CustomDialogController({ builder: '' });
   onConfirm: () => Promise<boolean> = async () => false;
   @State confirming: boolean = false;
@@ -21,20 +20,20 @@ struct DeleteConfirmDialog {
   build() {
     Column() {
       Text('删除记录').fontSize(18).fontWeight(FontWeight.Bold)
-        .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+        .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
         .margin({ bottom: 12 })
       Text('确定要删除这条记录吗？').fontSize(14)
-        .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_HINT)
+        .fontColor(resolveColors(this.darkMode).TEXT_HINT)
         .margin({ bottom: 24 })
       Row({ space: 12 }) {
         Button('取消').fontSize(14)
-          .backgroundColor(resolveColors(this.darkMode, this.currentTheme).BAR_TRACK)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+          .backgroundColor(resolveColors(this.darkMode).BAR_TRACK)
+          .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           .layoutWeight(1).onClick(() => { this.controller.close(); })
         Button(this.confirming ? '删除中…' : '删除')
           .fontSize(14)
-          .backgroundColor(resolveColors(this.darkMode, this.currentTheme).DANGER_BG)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).BTN_TEXT)
+          .backgroundColor(resolveColors(this.darkMode).DANGER_BG)
+          .fontColor(resolveColors(this.darkMode).BTN_TEXT)
           .layoutWeight(1)
           .enabled(!this.confirming)
           .onClick(async () => {
@@ -48,7 +47,7 @@ struct DeleteConfirmDialog {
       .width('100%')
     }
     .padding(24)
-    .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
+    .backgroundColor(resolveColors(this.darkMode).CARD)
   }
 }
 
@@ -56,7 +55,6 @@ struct DeleteConfirmDialog {
 @Component
 struct EntryDetail {
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State recordId: string = '';
   @State record: MoodRecord | null = null;
   private fromTab: number = 1;
@@ -153,19 +151,19 @@ struct EntryDetail {
       // 头部（Stack 居中标题，两侧分别放置返回和编辑按钮）
       Stack({ alignContent: Alignment.Center }) {
         Text('详情').fontSize(F.BODY).fontWeight(FontWeight.Medium)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+          .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
 
         Row() {
-          Image($r('app.media.ic_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
-            .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+          Image($r('app.media.ml_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
+            .invert(this.darkMode ? 1 : 0)
             .onClick(() => { this.getUIContext().getRouter().back(); })
           Blank()
           Row({ space: 6 }) {
-            Image($r('app.media.ic_edit')).width(16).height(16).fillColor(resolveColors(this.darkMode, this.currentTheme).BTN_TEXT)
-            Text('编辑').fontSize(14).fontWeight(FontWeight.Medium).fontColor(resolveColors(this.darkMode, this.currentTheme).BTN_TEXT)
+            Image($r('app.media.ml_edit')).width(16).height(16).invert(this.darkMode ? 0 : 1)
+            Text('编辑').fontSize(14).fontWeight(FontWeight.Medium).fontColor(resolveColors(this.darkMode).BTN_TEXT)
           }
           .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-          .backgroundColor(resolveColors(this.darkMode, this.currentTheme).ACTION_BG).borderRadius(R.FULL)
+          .backgroundColor(resolveColors(this.darkMode).ACTION_BG).borderRadius(R.FULL)
           .constraintSize({ minHeight: 44 }).focusable(true).accessibilityText('编辑记录')
           .onClick(() => { this.onEdit(); })
         }
@@ -177,7 +175,7 @@ struct EntryDetail {
       if (this.notFound) {
         Column() {
           Text('记录不存在').fontSize(F.BODY)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+            .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
         }
         .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)
       } else if (this.record !== null) {
@@ -191,11 +189,11 @@ struct EntryDetail {
 
                 Text(Mood.LABELS[this.record.score + 2])
                   .fontSize(22).fontWeight(FontWeight.Bold)
-                  .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
 
                 Text(this.formatDate(this.record.dateStr))
                   .fontSize(14)
-                  .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+                  .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                   .margin({ top: 4, bottom: 20 })
 
                 if (this.record.tags && this.record.tags.length > 0) {
@@ -204,8 +202,8 @@ struct EntryDetail {
                       Text(t)
                         .fontSize(F.CAPTION).padding({ left: 10, right: 10, top: 3, bottom: 3 })
                         .borderRadius(R.FULL)
-                        .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
-                        .backgroundColor(resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT)
+                        .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
+                        .backgroundColor(resolveColors(this.darkMode).SELECTED_BG)
                         .margin({ right: 6, bottom: 6 })
                     }, (t: string) => t)
                   }
@@ -214,7 +212,7 @@ struct EntryDetail {
 
                 if (this.record.text.trim().length > 0) {
                   Text(this.record.text).fontSize(17)
-                    .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                    .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
                     .lineHeight(28).textAlign(TextAlign.Start).width('100%')
                 }
               }
@@ -224,15 +222,15 @@ struct EntryDetail {
             // 删除按钮
             Button() {
               Row({ space: 6 }) {
-                Image($r('app.media.ic_delete')).width(16).height(16)
-                  .fillColor(resolveColors(this.darkMode, this.currentTheme).DELETE_RED)
+                Image($r('app.media.ml_delete')).width(16).height(16)
+                  .invert(this.darkMode ? 1 : 0)
                 Text('删除记录').fontSize(F.BODY)
-                  .fontColor(resolveColors(this.darkMode, this.currentTheme).DELETE_RED)
+                  .fontColor(resolveColors(this.darkMode).DELETE_TEXT)
               }
               .justifyContent(FlexAlign.Center)
             }
             .width('100%').height(44)
-            .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
+            .backgroundColor(resolveColors(this.darkMode).CARD)
             .borderRadius(12)
             .shadow({ radius: 12, color: 'rgba(0,0,0,0.08)', offsetY: 4 })
             .enabled(!this.deleting)
@@ -244,10 +242,6 @@ struct EntryDetail {
       }
     }
     .width('100%').height('100%')
-    .linearGradient({
-      direction: GradientDirection.Bottom,
-      colors: [[resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT, 0.0],
-               [resolveColors(this.darkMode, this.currentTheme).BG, 1.0]],
-    })
+    .backgroundColor(resolveColors(this.darkMode).BG)
   }
 }

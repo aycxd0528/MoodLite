@@ -12,7 +12,6 @@ import { getEditPayload, signalRefresh } from '../common/EditBridge';
 @Component
 struct AddEntry {
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State score: number = 99;
   @State hasSelection: boolean = false;
   @State txt: string = '';
@@ -90,10 +89,10 @@ struct AddEntry {
   private async askLeave(): Promise<void> {
     this.asking = true;
     try {
-      const colors = resolveColors(this.darkMode, this.currentTheme);
+      const colors = resolveColors(this.darkMode);
       const choice = await this.getUIContext().getPromptAction().showDialog({
         title: '放弃修改？', message: '这次还没保存，离开后修改会丢失。',
-        buttons: [{ text: '继续写', color: colors.ACCENT_TEXT }, { text: '放弃', color: colors.DELETE_RED }]
+        buttons: [{ text: '继续写', color: colors.ACCENT_TEXT }, { text: '放弃', color: colors.DELETE_TEXT }]
       });
       if (choice.index === 1 && this.pageActive) this.getUIContext().getRouter().back();
     } catch (_err) {
@@ -146,13 +145,13 @@ struct AddEntry {
   tagChip(tag: string) {
     Button({ type: ButtonType.Normal }) {
       Text(tag).fontSize(F.CAPTION)
-        .fontColor(this.selectedTags.includes(tag) ? resolveColors(this.darkMode, this.currentTheme).BTN_TEXT :
-          resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+        .fontColor(this.selectedTags.includes(tag) ? resolveColors(this.darkMode).BTN_TEXT :
+          resolveColors(this.darkMode).TEXT_MAIN)
         .padding({ left: 16, right: 16, top: 10, bottom: 10 })
     }.padding(0).borderRadius(22).constraintSize({ minHeight: 44, maxWidth: '100%' })
     .margin({ right: 8, bottom: 8 }).enabled(!this.saving)
-    .backgroundColor(this.selectedTags.includes(tag) ? resolveColors(this.darkMode, this.currentTheme).ACTION_BG :
-      resolveColors(this.darkMode, this.currentTheme).CARD)
+    .backgroundColor(this.selectedTags.includes(tag) ? resolveColors(this.darkMode).ACTION_BG :
+      resolveColors(this.darkMode).CARD)
     .accessibilityText(tag + (this.selectedTags.includes(tag) ? '，已选中' : '，未选中'))
     .onClick(() => { this.toggle(tag); })
   }
@@ -161,62 +160,62 @@ struct AddEntry {
     Column() {
       Row() {
         Button('取消').height(46).fontSize(F.BODY).padding({ left: 8, right: 8 })
-          .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+          .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           .enabled(!this.saving).onClick(() => {
             if (!this.onBackPress()) this.getUIContext().getRouter().back();
           })
         Blank()
         Button(this.saving ? '保存中' : '完成').fontSize(F.BODY).fontWeight(FontWeight.Medium).height(46)
-          .id('commit-entry').backgroundColor(resolveColors(this.darkMode, this.currentTheme).ACTION_BG)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).BTN_TEXT)
+          .id('commit-entry').backgroundColor(resolveColors(this.darkMode).ACTION_BG)
+          .fontColor(resolveColors(this.darkMode).BTN_TEXT)
           .enabled(this.hasSelection && !this.saving)
           .onClick(() => { this.save(); })
       }.width('100%').padding({ top: 12, bottom: 12, left: 12, right: 18 })
 
       if (this.error) {
-        Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+        Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           .padding({ left: 18, right: 18, bottom: S.SM })
       }
       Scroll() {
         Column({ space: S.MD }) {
           Text(this.isEdit ? '编辑记录' : '记一笔').fontSize(F.TITLE).fontWeight(FontWeight.Bold)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           Column({ space: 6 }) {
             Text(this.hasSelection ? '心情' : '选一个心情').fontWeight(FontWeight.Medium)
-              .fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+              .fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
               .width('100%').padding({ left: 8 })
             MoodStrip({ active: this.score, busy: this.saving, onChoose: (score: number) => { this.choose(score); } })
           }.width('100%').padding({ top: 16, bottom: 12, left: 10, right: 10 })
-          .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD).borderRadius(R.CARD)
+          .backgroundColor(resolveColors(this.darkMode).CARD).borderRadius(R.CARD)
 
           TextArea({ text: this.txt, placeholder: '想记下什么？（选填）' })
             .width('100%').constraintSize({ minHeight: 152 }).maxLines(10)
             .borderRadius(R.CARD).padding(18).fontSize(17).id('note')
-            .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-            .placeholderColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+            .backgroundColor(resolveColors(this.darkMode).CARD)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+            .placeholderColor(resolveColors(this.darkMode).TEXT_GRAY)
             .enabled(!this.saving).onChange((value: string) => { this.txt = value; })
 
           Text('标签 · 选填').fontSize(F.CAPTION).fontWeight(FontWeight.Medium)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+            .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
           Flex({ wrap: FlexWrap.Wrap }) {
             ForEach(this.choices, (tag: string) => { this.tagChip(tag) }, (tag: string) => tag)
           }.width('100%')
           Row({ space: 8 }) {
             TextInput({ text: this.customTag, placeholder: '自定义标签' }).height(48).layoutWeight(1)
               .fontSize(F.BODY).maxLength(24).enabled(!this.saving)
-              .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
-              .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-              .placeholderColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+              .backgroundColor(resolveColors(this.darkMode).CARD)
+              .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+              .placeholderColor(resolveColors(this.darkMode).TEXT_GRAY)
               .onChange((input: string) => { this.customTag = input; }).onSubmit(() => { this.finishTag(); })
             Button('添加').height(44).fontSize(F.BODY).enabled(!this.saving && this.customTag.trim().length > 0)
-              .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
-              .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
+              .backgroundColor(resolveColors(this.darkMode).CARD)
+              .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
               .onClick(() => { this.finishTag(); })
           }.width('100%')
         }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
         .padding({ top: 12, left: 18, right: 18, bottom: 44 })
       }.width('100%').layoutWeight(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
-    }.width('100%').height('100%').backgroundColor(resolveColors(this.darkMode, this.currentTheme).BG)
+    }.width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
   }
 }

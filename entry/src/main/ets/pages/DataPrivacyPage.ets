@@ -25,7 +25,6 @@ const PRIVACY_ITEMS: PrivacyItem[] = [
 @Component
 struct DataPrivacyPage {
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
 
   aboutToAppear(): void {
     syncSystemBars(this.getUIContext().getHostContext(), this.darkMode);
@@ -33,27 +32,17 @@ struct DataPrivacyPage {
 
   build() {
     Stack({ alignContent: Alignment.Top }) {
-      Column()
-        .width('100%')
-        .height('35%')
-        .linearGradient({
-          direction: GradientDirection.Bottom,
-          colors: [
-            [resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT, 0.0],
-            [resolveColors(this.darkMode, this.currentTheme).BG, 1.0],
-          ],
-        })
 
       Column() {
         Stack({ alignContent: Alignment.Center }) {
           Text('数据与隐私')
             .fontSize(F.BODY)
             .fontWeight(FontWeight.Medium)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
 
           Row() {
-            Image($r('app.media.ic_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
-              .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            Image($r('app.media.ml_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
+              .invert(this.darkMode ? 1 : 0)
               .onClick(() => { this.getUIContext().getRouter().back(); })
             Blank()
           }
@@ -66,15 +55,15 @@ struct DataPrivacyPage {
           Column({ space: S.MD }) {
             GlassCard() {
               Column({ space: S.SM }) {
-                Image($r('app.media.ic_shield'))
+                Image($r('app.media.ml_shield'))
                   .width(48).height(48).objectFit(ImageFit.Contain)
-                  .fillColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
+                  .invert(this.darkMode ? 1 : 0)
                 Text('你的心情，只属于你')
                   .fontSize(F.SUBTITLE).fontWeight(FontWeight.Bold)
-                  .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
                 Text('MoodLite 是一款完全离线的轻量情绪日记。')
                   .fontSize(F.CAPTION)
-                  .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+                  .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                   .textAlign(TextAlign.Center)
               }
               .width('100%').alignItems(HorizontalAlign.Center)
@@ -86,14 +75,14 @@ struct DataPrivacyPage {
                   Row({ space: S.SM }) {
                     Text('✓')
                       .fontSize(F.BODY).fontWeight(FontWeight.Bold)
-                      .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
+                      .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
                     Column({ space: 4 }) {
                       Text(item.title)
                         .fontSize(F.BODY).fontWeight(FontWeight.Medium)
-                        .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                        .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
                       Text(item.detail)
                         .fontSize(F.CAPTION).lineHeight(20)
-                        .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+                        .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                     }
                     .layoutWeight(1).alignItems(HorizontalAlign.Start)
                   }
@@ -107,14 +96,14 @@ struct DataPrivacyPage {
             Column({ space: S.XS }) {
               Text('请注意')
                 .fontSize(F.BODY).fontWeight(FontWeight.Bold)
-                .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
               Text('卸载应用或清空应用数据后，本地记录将被删除，且无法从云端恢复。')
                 .fontSize(F.CAPTION).lineHeight(20)
-                .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+                .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
             }
             .width('100%').alignItems(HorizontalAlign.Start)
             .padding(S.MD)
-            .backgroundColor(resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT)
+            .backgroundColor(resolveColors(this.darkMode).SELECTED_BG)
             .borderRadius(R.SMALL)
 
             Row().height(S.BOTTOM_BREATH)
@@ -126,7 +115,6 @@ struct DataPrivacyPage {
       .width('100%').height('100%')
     }
     .width('100%').height('100%')
-    .backgroundColor(resolveColors(this.darkMode, this.currentTheme).BG)
-    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .backgroundColor(resolveColors(this.darkMode).BG)
   }
 }

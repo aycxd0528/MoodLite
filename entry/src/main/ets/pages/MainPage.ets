@@ -1,14 +1,7 @@
-/**
- * MainPage — v2.0 五宫格悬浮底导
- *
- * 导航顺序：今日(0) | 记录(1) | 发布(2) | 统计(3) | 我的(4)
- * 中心 ⊕(索引2) 凸起圆球 + offset({y:-15}) → router.pushUrl(AddEntry)
- */
-
 import DataManager from '../data/DataManager';
-import { Shadow, R, S, F, L } from '../common/styles';
+import { S, F, L } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
-import { MoodRecord, formatDateStr } from '../model/MoodRecord';
+import { formatDateStr } from '../model/MoodRecord';
 import { HomeTab } from './HomeTab';
 import { TimelineTab } from './TimelineTab';
 import { Profile } from './Profile';
@@ -16,22 +9,17 @@ import { StatsContent } from './Stats';
 import { clearRefreshHandler, RefreshHandler, setRefreshHandler } from '../common/EditBridge';
 import { syncSystemBars } from '../common/SystemBarManager';
 
-const TAB_ICONS: Record<number, [Resource, Resource]> = {
-  0: [$r('app.media.ic_today'), $r('app.media.ic_today_active')],
-  1: [$r('app.media.ic_tab_record'), $r('app.media.ic_tab_record')],
-  3: [$r('app.media.ic_stats'), $r('app.media.ic_stats_active')],
-  4: [$r('app.media.ic_profile'), $r('app.media.ic_profile_active')],
-};
+// Keep legacy route keys (0, 1, 3, 4) without a fifth, empty tab.
+const ROUTES: number[] = [0, 1, 3, 4];
 
 @Entry
 @Component
 struct MainPage {
   @State tab: number = 0;
   @StorageLink('darkMode') @Watch('syncWindow') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
-  @State records: MoodRecord[] = [];
+  @State revision: number = -1;
+  @State opening: boolean = false;
   @State today: string = formatDateStr(new Date());
-  private shownRevision: number = -1;
   private dayTimer: number = -1;
   private refreshHandler: RefreshHandler = async (): Promise<void> => this.reload();
 
@@ -66,7 +54,7 @@ struct MainPage {
 
   onPageShow(): void {
     this.observeDay();
-    if (DataManager.revision() !== this.shownRevision) {
+    if (DataManager.revision() !== this.revision) {
       this.reload().catch((err: Error) => {
         console.error('[MoodLite] page-show records refresh failed: ' + JSON.stringify(err));
       });
@@ -103,122 +91,79 @@ struct MainPage {
 
   async reload(): Promise<void> {
     if (!await DataManager.ensureInitialized()) return;
-    const revision = DataManager.revision();
-    if (this.shownRevision === revision) return;
-    const rows = await DataManager.getAllRecords();
-    if (revision < this.shownRevision) return;
-    this.records = rows;
-    this.shownRevision = revision;
+    this.revision = DataManager.revision();
     this.today = formatDateStr(new Date());
   }
 
+  private async openEditor(): Promise<void> {
+    if (this.opening) return;
+    this.opening = true;
+    try {
+      await this.getUIContext().getRouter().pushUrl({ url: 'pages/AddEntry', params: { fromTab: this.tab } });
+    } catch (_err) {
+      this.getUIContext().getPromptAction().showToast({ message: '暂时无法打开记录页' });
+    } finally {
+      this.opening = false;
+    }
+  }
+
+  @Builder
+  destination(key: number, title: string, icon: Resource) {
+    Button({ type: ButtonType.Normal }) {
+      Column({ space: 4 }) {
+        Image(icon).width(23).height(23).objectFit(ImageFit.Contain)
+          .invert(this.darkMode ? 1 : 0)
+        Text(title).fontSize(12).fontWeight(this.tab === key ? FontWeight.Bold : FontWeight.Medium)
+          .fontColor(this.tab === key ? resolveColors(this.darkMode).TEXT_MAIN : resolveColors(this.darkMode).TEXT_GRAY)
+      }.width('100%').padding({ top: 7, bottom: 7 })
+    }.layoutWeight(1).padding(0).borderRadius(20).constraintSize({ minHeight: 52, minWidth: 44 })
+    .backgroundColor(this.tab === key ? resolveColors(this.darkMode).SELECTED_BG : Color.Transparent)
+    .id('tab-' + key).accessibilityText(title + (this.tab === key ? '，当前页' : ''))
+    .onClick(() => { this.tab = key; })
+  }
+
   build() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Column()
-        .width('100%').height('100%')
-        .linearGradient({
-          direction: GradientDirection.Bottom,
-          colors: [[resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT, 0.0],
-                   [resolveColors(this.darkMode, this.currentTheme).BG, 1.0]],
-        })
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-
-      Column() {
-        Tabs({ index: this.tab, barPosition: BarPosition.End }) {
-          TabContent() {
-            HomeTab({ records: this.records, today: this.today })
-          }.tabBar('今日')
-
-          TabContent() {
-            TimelineTab({ records: this.records })
-          }.tabBar('记录')
-
-          TabContent() { Column() }.tabBar('+')
-
-          TabContent() { this.Tab3() }.tabBar('统计')
-
-          TabContent() { Profile() }.tabBar('我的')
-        }
-        .barHeight(0).barWidth('100%')
-        .scrollable(false)
-        .animationDuration(210)
-        .onChange((i: number) => { this.tab = i; })
-        }
-        .width('100%').height('100%')
-
-      Row() {
-        this.Btn(0, '今日', TAB_ICONS[0][0], TAB_ICONS[0][1])
-        this.Btn(1, '记录', TAB_ICONS[1][0], TAB_ICONS[1][1])
-        this.CenterPlus()
-        this.Btn(3, '统计', TAB_ICONS[3][0], TAB_ICONS[3][1])
-        this.Btn(4, '我的', TAB_ICONS[4][0], TAB_ICONS[4][1])
-      }
-      .width('92%').constraintSize({ maxWidth: 560, minHeight: L.TAB_BAR_H })
-      .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD).borderRadius(R.CARD)
-      .shadow(Shadow.CARD)
-      .justifyContent(FlexAlign.SpaceEvenly).alignItems(VerticalAlign.Center)
-      .margin({ bottom: S.MD })
-    }
-    .width('100%').height('100%')
-  }
-
-  @Builder Btn(i: number, lbl: string, normalIcon: Resource, activeIcon: Resource) {
-    Stack({ alignContent: Alignment.Center }) {
-      Row()
-        .width('94%').height(50)
-        .backgroundColor(this.tab === i ? resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT : 'transparent')
-        .borderRadius(20)
-
-      Column() {
-        Image(this.tab === i ? activeIcon : normalIcon)
-          .width(24).height(24).objectFit(ImageFit.Contain)
-          .fillColor(this.tab === i
-            ? resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT
-            : resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-          .scale({ x: this.tab === i ? 1.08 : 1.0, y: this.tab === i ? 1.08 : 1.0 })
-          .animation({ duration: 180, curve: Curve.EaseOut })
-        Text(lbl).fontSize(F.SMALL)
-          .fontColor(this.tab === i ? resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT : resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY).margin({ top: 2 })
-      }
-      .justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Center)
-    }
-    .layoutWeight(1).focusable(true).id('tab-' + i)
-    .accessibilityText(lbl + (this.tab === i ? '，当前页' : ''))
-    .onClick(() => { this.tab = i; })
-  }
-
-  @Builder CenterPlus() {
     Column() {
-      Button() {
-        Image($r('app.media.ic_plus')).width(28).height(28)
-          .fillColor(resolveColors(this.darkMode, this.currentTheme).BTN_TEXT)
+      Tabs({ index: Math.max(0, ROUTES.indexOf(this.tab)), barPosition: BarPosition.End }) {
+        TabContent() {
+          HomeTab({ revision: this.revision, today: this.today })
+        }.tabBar('今日')
+        TabContent() {
+          TimelineTab({ revision: this.revision })
+        }.tabBar('记录')
+        TabContent() {
+          Column() {
+            Text('回顾').fontSize(F.TITLE).fontWeight(FontWeight.Bold)
+              .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+              .width('100%').padding({ left: S.LG, top: S.HEADER_TOP, bottom: S.SM })
+            StatsContent({ revision: this.revision })
+          }.width('100%').height('100%')
+        }.tabBar('回顾')
+        TabContent() { Profile() }.tabBar('设置')
       }
-      .width(50).height(50).borderRadius(R.FULL)
-      .id('write-entry').accessibilityText('写一条带文字或标签的心情')
-      .backgroundColor(resolveColors(this.darkMode, this.currentTheme).ACTION_BG)
-      .shadow({ radius: 16, color: resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT, offsetY: 6 })
-      .onClick(() => {
-        this.getUIContext().getRouter().pushUrl({ url: 'pages/AddEntry', params: { fromTab: this.tab } });
+      .layoutWeight(1).width('100%').barHeight(0).scrollable(false).animationDuration(200)
+      .onChange((index: number) => {
+        if (index >= 0 && index < ROUTES.length) this.tab = ROUTES[index];
       })
-    }
-    .justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Center).layoutWeight(1)
-  }
 
-  @Builder Tab3() {
-    Column() {
-      Column() {
-        Row({ space: 6 }) {
-          Text('情绪统计').fontSize(F.TITLE).fontWeight(FontWeight.Bold).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-          Image($r('app.media.ic_sparkles')).width(20).height(20).objectFit(ImageFit.Contain)
-            .translate({ y: -4 })
-        }
-        Text('点日历，看看那天的心情').fontSize(14).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY).margin({ top: S.XS })
+      // In normal layout flow: the last row is never hidden under a floating control.
+      Row({ space: 4 }) {
+        this.destination(0, '今日', $r('app.media.ml_today'))
+        this.destination(1, '记录', $r('app.media.ml_journal'))
+        Button({ type: ButtonType.Circle }) {
+          Image($r('app.media.ml_plus')).width(26).height(26).invert(this.darkMode ? 0 : 1)
+        }.width(48).height(48).padding(0).margin({ left: 4, right: 4 })
+        .enabled(!this.opening).backgroundColor(resolveColors(this.darkMode).ACTION_BG)
+        .id('write-entry').accessibilityText('写一条带文字或标签的心情')
+        .onClick(() => { this.openEditor(); })
+        this.destination(3, '回顾', $r('app.media.ml_insights'))
+        this.destination(4, '设置', $r('app.media.ml_settings'))
       }
-      .width('100%').alignItems(HorizontalAlign.Start)
-      .padding({ top: S.HEADER_TOP, bottom: S.XS, left: S.LG, right: S.LG })
-
-      StatsContent({ records: this.records })
+      .width('94%').constraintSize({ maxWidth: 540, minHeight: L.TAB_BAR_H })
+      .padding(7).margin({ top: 6, bottom: 10 }).borderRadius(27)
+      .backgroundColor(resolveColors(this.darkMode).CARD)
+      .border({ width: 0.5, color: resolveColors(this.darkMode).DIVIDER })
     }
-    .width('100%').height('100%')
+    .width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
   }
 }

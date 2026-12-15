@@ -53,18 +53,18 @@ function expectContrast(theme, colors, foreground, background, minimum) {
 
 test('all theme text and action colors meet the cloud-test contrast thresholds', () => {
   const themes = palettes();
-  assert.equal(themes.size, 8);
+  assert.deepEqual([...themes.keys()], ['Paper','Ink']);
   for (const [theme, colors] of themes) {
     for (const background of ['BG', 'CARD']) {
       expectContrast(theme, colors, 'TEXT_GRAY', background, 4.5);
       expectContrast(theme, colors, 'TEXT_HINT', background, 4.5);
       expectContrast(theme, colors, 'ACCENT_TEXT', background, 4.5);
-      expectContrast(theme, colors, 'BLUE_DEEP', background, 4.5);
+      expectContrast(theme, colors, 'SUBTLE_INK', background, 4.5);
     }
-    expectContrast(theme, colors, 'ACCENT_TEXT', 'PINK_LIGHT', 4.5);
+    expectContrast(theme, colors, 'ACCENT_TEXT', 'SELECTED_BG', 4.5);
     expectContrast(theme, colors, 'BTN_TEXT', 'ACTION_BG', 4.5);
     expectContrast(theme, colors, 'TEXT_MAIN', 'BAR_TRACK', 4.5);
-    expectContrast(theme, colors, 'DELETE_RED', 'CARD', 4.5);
+    expectContrast(theme, colors, 'DELETE_TEXT', 'CARD', 4.5);
     expectContrast(theme, colors, 'BTN_TEXT', 'DANGER_BG', 4.5);
   }
 
@@ -77,15 +77,15 @@ test('all theme text and action colors meet the cloud-test contrast thresholds',
   expectContrast('WidgetDark', widgetColors, 'WIDGET_DARK_SECONDARY', 'WIDGET_DARK_BG', 4.5);
 });
 
-test('every release icon surface uses the approved MoodLite artwork', () => {
-  const approvedHash = '14b1258ddd52f0730cc35e0f864047b4c35e759773e8da1c48af18d979c0436f';
+test('every release icon surface uses the 2.0 folded-page artwork', () => {
+  const approvedHash = 'e9c5f5e597b38479bff160cdf910d8afed3991557bfb84b406cbb5b6bebc93b0';
   const iconPaths = [
     'AppScope/resources/base/media/app_icon.png',
     'entry/src/main/resources/base/media/app_icon.png',
   ];
   for (const path of iconPaths) {
     assert.ok(existsSync(join(ROOT, path)), `${path} is missing`);
-    assert.equal(sha256(path), approvedHash, `${path} does not contain the approved icon`);
+    assert.equal(sha256(path), approvedHash, `${path} does not contain the 2.0 release icon`);
   }
 
   const appProfile = source('AppScope/app.json5');
@@ -101,7 +101,7 @@ test('every release icon surface uses the approved MoodLite artwork', () => {
     'entry/src/main/ets/pages/AboutPage.ets',
     'entry/src/main/ets/pages/Index.ets',
   ]) {
-    assert.match(source(path), /app\.media\.app_icon/, `${path} does not use the approved app icon`);
+    assert.match(source(path), /app\.media\.app_icon/, `${path} does not use the 2.0 app icon`);
   }
 });
 

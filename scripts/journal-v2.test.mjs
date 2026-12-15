@@ -398,3 +398,26 @@ test('warm widget route cannot replace the active journal editor',()=>{
   assert.ok(source.indexOf("current.name === 'AddEntry'")<source.indexOf('uiRouter.replaceUrl('));
   assert.doesNotMatch(app,/\b(text|tags|images|location|recordId)\b\s*:/);
 });
+
+test('only visible dates are bound; monthly indexes follow edits, failed commits and undo',async()=>{
+  const first=sample('x'), second={...sample('y',200),dateStr:'2024-03-01'};
+  const f=fixture(JSON.stringify([first,second]));
+  await f.manager.init({});
+  assert.deepEqual(plain(f.manager.monthSnapshot(2024,2)),[first]);
+  assert.deepEqual(plain(f.manager.todaySnapshot('2024-03-01')),[second]);
+  const corrected={...first,dateStr:'2024-03-01'};
+  f.faults.write=true;
+  const revision=f.manager.revision();
+  assert.equal(await f.manager.saveRecord(corrected),false);
+  assert.equal(f.manager.revision(),revision);
+  assert.deepEqual(plain(f.manager.monthSnapshot(2024,2)),[first]);
+  f.faults.write=false;
+  await f.manager.saveRecord(corrected);
+  assert.deepEqual(plain(f.manager.monthSnapshot(2024,2)),[]);
+  assert.deepEqual(plain(f.manager.monthSnapshot(2024,3)),[second,corrected]);
+  const row=f.load('model/MoodRecordPolicy').createMoodEntry(1,'',[],new Date(2024,2,1,8).getTime());
+  await f.manager.saveRecord(row);
+  assert.equal(f.manager.todaySnapshot('2024-03-01').length,3);
+  await f.manager.undoNew(row);
+  assert.deepEqual(plain(f.manager.todaySnapshot('2024-03-01')),[second,corrected]);
+});

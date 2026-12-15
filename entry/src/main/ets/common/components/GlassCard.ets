@@ -11,7 +11,6 @@ import { resolveColors } from '../ThemeManager';
 @Component
 export struct GlassCard {
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   cardPadding: number = L.CARD_PAD;
   cardRadius: number = R.CARD;
 
@@ -22,7 +21,7 @@ export struct GlassCard {
   build() {
     Column() { this.content() }
       .width('100%')
-      .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
+      .backgroundColor(resolveColors(this.darkMode).CARD)
       .borderRadius(this.cardRadius)
       .border({
         width: 0.5,
@@ -32,7 +31,7 @@ export struct GlassCard {
       })
       .shadow({
         radius: 12,
-        color: resolveColors(this.darkMode, this.currentTheme).SHADOW_COLOR,
+        color: resolveColors(this.darkMode).SHADOW_COLOR,
         offsetY: 3
       })
       .padding(this.cardPadding)

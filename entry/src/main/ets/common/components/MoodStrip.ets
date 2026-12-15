@@ -6,7 +6,6 @@ import { getMoodIconResource } from '../../model/MoodRecord';
 @Component
 export struct MoodStrip {
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @Prop active: number = 99;
   @Prop busy: boolean = false;
   @Prop immediate: boolean = false;
@@ -19,20 +18,20 @@ export struct MoodStrip {
         Button({ type: ButtonType.Normal, stateEffect: true }) {
           Column({ space: 7 }) {
             Image(getMoodIconResource(score))
-              .width(38).height(38).sourceSize({ width: 144, height: 144 }).objectFit(ImageFit.Contain)
+              .width(40).height(40).objectFit(ImageFit.Contain)
               .scale({ x: this.active === score ? 1.08 : 1, y: this.active === score ? 1.08 : 1 })
               .animation({ duration: 170, curve: Curve.EaseOut })
             Text(Mood.LABELS[score + 2])
               .fontSize(13).fontWeight(this.active === score ? FontWeight.Bold : FontWeight.Medium)
-              .fontColor(this.active === score ? resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT
-                : resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+              .fontColor(this.active === score ? resolveColors(this.darkMode).ACCENT_TEXT
+                : resolveColors(this.darkMode).TEXT_MAIN)
               .textAlign(TextAlign.Center)
           }.width('100%').padding({ top: 13, bottom: 11 })
         }
-        .layoutWeight(1).padding(0).borderRadius(R.SMALL + 4)
-        .backgroundColor(this.active === score ? resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT : Color.Transparent)
-        .border({ width: this.active === score ? 1.5 : 0,
-          color: resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT })
+        .layoutWeight(1).padding(0).constraintSize({ minWidth: 44, minHeight: 86 }).borderRadius(R.SMALL + 4)
+        .backgroundColor(this.active === score ? resolveColors(this.darkMode).SELECTED_BG : Color.Transparent)
+        .border({ width: this.active === score ? 1.7 : 0,
+          color: resolveColors(this.darkMode).ACCENT_TEXT })
         .enabled(!this.busy)
         .id((this.immediate ? 'quick-' : 'choose-') + String(score + 2))
         .accessibilityText((this.immediate ? '立即记录，' : '选择，') + Mood.LABELS[score + 2] +

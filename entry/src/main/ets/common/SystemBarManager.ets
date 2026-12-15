@@ -1,7 +1,7 @@
 import window from '@ohos.window';
 
 export function systemBarProperties(darkMode: boolean): window.SystemBarProperties {
-  const contentColor: string = darkMode ? '#FFFFFF' : '#1F2937';
+  const contentColor: string = darkMode ? '#FFFFFF' : '#181818';
   return {
     statusBarColor: '#00000000',
     navigationBarColor: '#00000000',

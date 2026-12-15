@@ -94,3 +94,27 @@ test('native navigation, flexible text, undo and non-color mood feedback',()=>{
   assert.match(ui('pages/Stats'),/dayMark\(cell\)/);
   assert.doesNotMatch(ui('pages/Welcome'),/setTimeout|backdropBlur/);
 });
+
+test('all native source media references remain valid after deleting legacy artwork',()=>{
+  const media = new Set(readdirSync(assets).map(n=>n.replace(/\.[^.]+$/,'')));
+  const missing=[];
+  for(const file of readdirSync(src,{recursive:true}).filter(p=>p.endsWith('.ets'))){
+    const code=read(src+'/'+file);
+    for(const match of code.matchAll(/app\.media\.(\w+)/g)){
+      if(!media.has(match[1])) missing.push(file+':'+match[1]);
+    }
+    if (/from ['"][^'"]*(?:styles|ThemeManager)['"]/.test(code) &&
+        /\b(?:Token|BlossomPinkLight|BlossomPinkDark|SkyBlueLight|ThemePreset|ThemeConfig|GlassLight|GlassDark)\b/.test(code))
+      missing.push(file+':retired style reference');
+  }
+  assert.deepEqual(missing,[]);
+  assert.deepEqual([...media].filter(n=>!n.startsWith('ml_')&&n!=='app_icon'),[]);
+  const profiles=[JSON.parse(read('AppScope/app.json5')).app,
+    ...JSON.parse(read('entry/src/main/module.json5')).module.abilities];
+  for (const profile of profiles) {
+    if(profile.icon) assert.equal(profile.icon,'$media:app_icon');
+    if(profile.startWindowIcon) assert.equal(profile.startWindowIcon,'$media:app_icon');
+  }
+  assert.ok(!ui('pages/MainPage').includes('getAllRecords'));
+  assert.ok(!ui('pages/HomeTab').includes('@Prop records'));
+});

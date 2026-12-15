@@ -9,10 +9,9 @@ import DataManager from '../data/DataManager';
 
 @Component
 export struct HomeTab {
-  @Prop @Watch('onRecordsChange') records: MoodRecord[] = [];
+  @Prop @Watch('onRecordsChange') revision: number = -1;
   @Prop @Watch('onRecordsChange') today: string = '';
   @StorageLink('darkMode') darkMode: boolean = false;
-  @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State recent: MoodRecord[] = [];
   @State count: number = 0;
   @State generation: number = 0;
@@ -35,7 +34,7 @@ export struct HomeTab {
   }
 
   onRecordsChange(): void {
-    const rows = this.records.filter((r: MoodRecord) => r.dateStr === this.today);
+    const rows = DataManager.todaySnapshot(this.today);
     this.generation++;
     this.recent = rows.slice(0, 3);
     this.count = rows.length;
@@ -122,19 +121,19 @@ export struct HomeTab {
   recentRow(row: MoodRecord) {
     Button({ type: ButtonType.Normal }) {
       Row({ space: 12 }) {
-        Image(getMoodIconResource(row.score)).width(38).height(38).sourceSize({ width: 144, height: 144 })
+        Image(getMoodIconResource(row.score)).width(38).height(38)
         Column({ space: 5 }) {
           Text(Mood.LABELS[row.score + 2]).fontWeight(FontWeight.Medium).fontSize(F.BODY)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           if (row.text.trim() || row.tags.length > 0) {
             Text(row.text.trim() || row.tags.join(' · ')).fontSize(F.CAPTION).maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
-              .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+              .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
           }
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         Text(this.time(row.timestamp)).fontSize(F.CAPTION)
-          .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-        Text('›').fontSize(20).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+          .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+        Text('›').fontSize(20).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
       }.width('100%').padding({ top: 15, bottom: 15 })
     }.width('100%').borderRadius(0).padding(0).backgroundColor(Color.Transparent)
     .onClick(() => { this.showDetail(row.id); })
@@ -145,60 +144,64 @@ export struct HomeTab {
       Column({ space: S.MD }) {
         Column({ space: 7 }) {
           Text(this.dayTitle(this.today)).fontSize(F.CAPTION).fontWeight(FontWeight.Medium)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
-          Text('此刻，心情如何？').fontSize(30).fontWeight(FontWeight.Bold)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
+          Text('此刻，心情如何？').fontSize(32).fontWeight(FontWeight.Bold)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
         }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: 6, bottom: 6 })
 
         Column({ space: 6 }) {
           MoodStrip({ busy: this.busy, immediate: true, active: this.receipt ? this.receipt.score : 99,
             onChoose: (score: number) => { this.record(score); } })
-          Divider().color(resolveColors(this.darkMode, this.currentTheme).DIVIDER).width('94%')
+          Divider().color(resolveColors(this.darkMode).DIVIDER).width('94%')
           if (this.receipt) {
             Row({ space: 4 }) {
               Text('已记录 · ' + Mood.LABELS[this.receipt.score + 2]).layoutWeight(1).fontSize(14)
-                .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
               Button('撤销').height(44).fontSize(14).padding({ left: 10, right: 10 }).id('undo')
-                .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+                .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                 .onClick(() => { this.undo(); })
               Button('补一句').height(44).fontSize(14).padding({ left: 12, right: 12 }).id('annotate')
-                .backgroundColor(resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT)
-                .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
+                .backgroundColor(resolveColors(this.darkMode).SELECTED_BG)
+                .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
                 .onClick(() => { this.edit(); })
             }.width('100%').padding({ left: 8, right: 4 })
           } else {
             Text(this.busy ? '正在保存…' : '点一下就记下，不必写字').fontSize(14)
-              .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+              .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
               .constraintSize({ minHeight: 44 })
           }
         }.width('100%').padding({ left: 10, right: 10, top: 14, bottom: 10 })
-        .backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD).borderRadius(R.CARD)
+        .backgroundColor(resolveColors(this.darkMode).CARD).borderRadius(R.CARD)
 
         if (this.error) {
-          Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+          Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
         }
         Row() {
           Text('今日片段').fontSize(20).fontWeight(FontWeight.Bold)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+            .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           Blank()
           Text(this.count > 3 ? '最近 3 条 · 共 ' + this.count + ' 条' : this.count + ' 条').fontSize(F.CAPTION)
-            .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+            .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
         }.width('100%').padding({ left: 6, right: 6, top: S.MD })
 
         if (this.count > 0) {
           Column() {
             ForEach(this.recent, (row: MoodRecord, index: number) => {
               if (index > 0) {
-                Divider().color(resolveColors(this.darkMode, this.currentTheme).DIVIDER)
+                Divider().color(resolveColors(this.darkMode).DIVIDER)
               }
               this.recentRow(row)
             }, (row: MoodRecord) => row.id + ':' + this.generation)
           }.width('100%').padding({ left: S.MD, right: S.MD })
-          .borderRadius(R.CARD).backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
+          .borderRadius(R.CARD).backgroundColor(resolveColors(this.darkMode).CARD)
         } else {
-          Text('今天还没记过。想慢慢写，就点下方的 ＋。')
-            .fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-            .width('100%').padding({ left: 6, right: 6 })
+          Column({ space: 10 }) {
+            Image($r('app.media.ml_empty')).width(38).height(38).invert(this.darkMode ? 1 : 0)
+            Text('今天还没有记录').fontSize(F.BODY).fontWeight(FontWeight.Medium)
+              .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+            Text('轻点上方表情，或用下方 ＋ 写一笔').fontSize(F.CAPTION).textAlign(TextAlign.Center)
+              .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+          }.width('100%').padding({ top: 32, bottom: 32 })
         }
       }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
       .padding({ top: S.HEADER_TOP, bottom: S.BOTTOM_BREATH, left: 18, right: 18 })

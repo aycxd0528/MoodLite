@@ -86,17 +86,17 @@ export function getMoodEmoji(score: number): string {
 }
 
 export function getMoodIconResource(score: number): Resource {
-  if (score <= -2) return $r('app.media.ic_face_terrible');
-  if (score === -1) return $r('app.media.ic_face_bad');
-  if (score === 0) return $r('app.media.ic_face_neutral');
-  if (score === 1) return $r('app.media.ic_face_good');
-  return $r('app.media.ic_face_awesome');
+  if (score <= -2) return $r('app.media.ml_face_terrible');
+  if (score === -1) return $r('app.media.ml_face_bad');
+  if (score === 0) return $r('app.media.ml_face_neutral');
+  if (score === 1) return $r('app.media.ml_face_good');
+  return $r('app.media.ml_face_awesome');
 }
 
 export function getMoodColor(score: number): string {
-  if (score >= 1) return '#FF8BA7';
-  if (score <= -1) return '#AEC6CF';
-  return '#9CA3AF';
+  if (score >= 1) return '#181818';
+  if (score <= -1) return '#505050';
+  return '#737373';
 }
 
 /**

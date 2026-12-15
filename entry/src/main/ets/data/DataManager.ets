@@ -19,6 +19,7 @@ class DataManager {
   private widgetRunning: boolean = false;
   private change: number = 0;
   private cache: MoodRecord[] = [];
+  private months: Map<string, MoodRecord[]> = new Map<string, MoodRecord[]>();
 
   static getInstance(): DataManager {
     if (!DataManager.instance) {
@@ -54,6 +55,13 @@ class DataManager {
     try {
       this.preferences = await dataPreferences.getPreferences(this.context!, STORE_NAME);
       this.cache = await this.journal.open(this.context!, this.preferences);
+      this.months.clear();
+      for (const row of this.cache) {
+        const key = row.dateStr.slice(0, 7);
+        const page = this.months.get(key);
+        if (page) page.push(row);
+        else this.months.set(key, [row]);
+      }
       this.ready = true;
       this.change++;
       this.refreshWidgets();
@@ -129,10 +137,44 @@ class DataManager {
     return this.cache.filter(r => r.dateStr >= startDate && r.dateStr <= endDate);
   }
 
-  /** 获取指定月份的记录 */
+  /** The view layer never binds the full journal to every tab. */
+  monthSnapshot(year: number, month: number): MoodRecord[] {
+    const key = year + '-' + String(month).padStart(2, '0');
+    const rows = this.months.get(key);
+    return rows ? [...rows] : [];
+  }
+
+  todaySnapshot(date: string): MoodRecord[] {
+    const rows = this.months.get(date.slice(0, 7));
+    return rows ? rows.filter((r: MoodRecord) => r.dateStr === date) : [];
+  }
+
   async getRecordsByMonth(year: number, month: number): Promise<MoodRecord[]> {
-    const prefix: string = year + '-' + String(month).padStart(2, '0');
-    return this.cache.filter(r => r.dateStr.startsWith(prefix));
+    return this.monthSnapshot(year, month);
+  }
+
+  private changeMonth(old: MoodRecord | undefined, saved: MoodRecord | null): void {
+    if (old) {
+      const key = old.dateStr.slice(0, 7);
+      const rows = this.months.get(key);
+      if (rows) {
+        const next = rows.filter((item: MoodRecord) => item.id !== old.id);
+        if (next.length > 0) this.months.set(key, next);
+        else this.months.delete(key);
+      }
+    }
+    if (saved) {
+      const key = saved.dateStr.slice(0, 7);
+      const page: MoodRecord[] = this.months.get(key) || [];
+      this.insertSorted(page, saved);
+      this.months.set(key, page);
+    }
+  }
+
+  private insertSorted(rows: MoodRecord[], saved: MoodRecord): void {
+    const pos: number = rows.findIndex((item: MoodRecord) =>
+      item.timestamp < saved.timestamp || (item.timestamp === saved.timestamp && item.id > saved.id));
+    rows.splice(pos < 0 ? rows.length : pos, 0, saved);
   }
 
   /** Publish a new, immutable list only after the single-row commit succeeds. */
@@ -140,11 +182,11 @@ class DataManager {
     return this.enqueue(async () => {
       if (!this.ready) return false;
       const saved: MoodRecord = checkedJournalRow(record);
-      const next: MoodRecord[] = this.cache.filter((item: MoodRecord) => item.id !== saved.id);
-      const pos: number = next.findIndex((item: MoodRecord) =>
-        item.timestamp < saved.timestamp || (item.timestamp === saved.timestamp && item.id > saved.id));
-      next.splice(pos < 0 ? next.length : pos, 0, saved);
+      const previous = this.cache.find((item: MoodRecord) => item.id === saved.id);
+      const next: MoodRecord[] = previous ? this.cache.filter((item: MoodRecord) => item.id !== saved.id) : [...this.cache];
+      this.insertSorted(next, saved);
       await this.journal.put(saved);
+      this.changeMonth(previous, saved);
       this.cache = next;
       this.change++;
       this.refreshWidgets();
@@ -169,6 +211,7 @@ class DataManager {
       if (expected && JSON.stringify(current) !== JSON.stringify(normalizeMoodRecord(expected))) return false;
       const next = this.cache.filter((row: MoodRecord) => row.id !== id);
       await this.journal.remove(id);
+      this.changeMonth(current, null);
       this.cache = next;
       this.change++;
       this.refreshWidgets();
