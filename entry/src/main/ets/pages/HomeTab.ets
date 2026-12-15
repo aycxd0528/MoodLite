@@ -157,10 +157,10 @@ export struct HomeTab {
             Row({ space: 4 }) {
               Text('已记录 · ' + Mood.LABELS[this.receipt.score + 2]).layoutWeight(1).fontSize(14)
                 .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-              Button('撤销').height(44).fontSize(14).padding({ left: 10, right: 10 }).id('undo')
+              Button('撤销').constraintSize({ minHeight: 44 }).fontSize(14).padding({ left: 10, right: 10 }).id('undo')
                 .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                 .onClick(() => { this.undo(); })
-              Button('补一句').height(44).fontSize(14).padding({ left: 12, right: 12 }).id('annotate')
+              Button('补一句').constraintSize({ minHeight: 44 }).fontSize(14).padding({ left: 12, right: 12 }).id('annotate')
                 .backgroundColor(resolveColors(this.darkMode).SELECTED_BG)
                 .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
                 .onClick(() => { this.edit(); })

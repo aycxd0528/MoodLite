@@ -74,7 +74,7 @@ struct EntryDetail {
     const p = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (p && typeof p['recordId'] === 'string') {
       this.recordId = p['recordId'] as string;
-      this.fromTab = p['fromTab'] === 0 ? 0 : 1;
+      this.fromTab = p['fromTab'] === 0 ? 0 : (p['fromTab'] === 3 ? 3 : 1);
       this.loadRecord();
     }
   }
@@ -213,7 +213,7 @@ struct EntryDetail {
                 if (this.record.text.trim().length > 0) {
                   Text(this.record.text).fontSize(17)
                     .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-                    .lineHeight(28).textAlign(TextAlign.Start).width('100%')
+                    .textAlign(TextAlign.Start).width('100%')
                 }
               }
               .width('100%').alignItems(HorizontalAlign.Center).padding(20)
@@ -229,7 +229,7 @@ struct EntryDetail {
               }
               .justifyContent(FlexAlign.Center)
             }
-            .width('100%').height(44)
+            .width('100%').constraintSize({ minHeight: 48 })
             .backgroundColor(resolveColors(this.darkMode).CARD)
             .borderRadius(12)
             .shadow({ radius: 12, color: 'rgba(0,0,0,0.08)', offsetY: 4 })

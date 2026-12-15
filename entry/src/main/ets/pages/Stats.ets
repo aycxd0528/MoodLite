@@ -2,8 +2,8 @@
  * StatsContent — 情绪统计看板 (内嵌组件，使用 StatsViewModel 聚合层)
  */
 
-import { MoodRecord, CalendarDayItem } from '../model/MoodRecord';
-import { R, S, F } from '../common/styles';
+import { MoodRecord, CalendarDayItem, getMoodIconResource } from '../model/MoodRecord';
+import { R, S, F, Mood } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
 import DataManager from '../data/DataManager';
@@ -24,6 +24,7 @@ export struct StatsContent {
   @Prop @Watch('onRecordsChange') revision: number = -1;
   @State selectedDay: string = '';
   @State daySummary: string = '';
+  @State dayRows: MoodRecord[] = [];
   @State year: number = new Date().getFullYear();
   @State month: number = new Date().getMonth() + 1;
   @State calendarCells: CalendarDayItem[] = [];
@@ -38,12 +39,17 @@ export struct StatsContent {
   onRecordsChange(): void { this.refresh(); }
 
   refresh(): void {
-    this.selectedDay = '';
-    this.daySummary = '';
     const monthRecords: MoodRecord[] = DataManager.monthSnapshot(this.year, this.month);
 
     this.calendarCells = generateCalendarGrid(this.year, this.month, monthRecords);
     this.tagDistributions = calcTagDistribution(monthRecords);
+    const selected = this.calendarCells.find((cell: CalendarDayItem) => cell.isCurrentMonth && cell.dateStr === this.selectedDay);
+    if (selected) this.selectDay(selected);
+    else {
+      this.selectedDay = '';
+      this.daySummary = '';
+      this.dayRows = [];
+    }
 
     const monthlyStats = calcMonthlyStats(this.year, this.month, monthRecords);
     const totalRecords = monthlyStats.happyRecords + monthlyStats.neutralRecords + monthlyStats.sadRecords;
@@ -57,6 +63,18 @@ export struct StatsContent {
       this.neutralPercent = 0;
     }
     this.recordDays = monthlyStats.totalDays;
+  }
+
+  private selectDay(cell: CalendarDayItem): void {
+    if (!cell.isCurrentMonth) return;
+    this.selectedDay = cell.dateStr;
+    this.daySummary = this.describe(cell);
+    this.dayRows = DataManager.todaySnapshot(cell.dateStr);
+  }
+
+  private time(stamp: number): string {
+    const date = new Date(stamp);
+    return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
   }
 
   private dayMark(cell: CalendarDayItem): string {
@@ -82,6 +100,15 @@ export struct StatsContent {
     this.refresh();
   }
 
+  @Builder
+  statLine(title: string, value: string, icon: Resource, template: boolean) {
+    Row({ space: 12 }) {
+      Image(icon).width(28).height(28).invert(template && this.darkMode ? 1 : 0)
+      Text(title).fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN).layoutWeight(1)
+      Text(value).fontSize(F.BODY).fontWeight(FontWeight.Medium).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+    }.width('100%').constraintSize({ minHeight: 46 })
+  }
+
   build() {
     Scroll() {
       Column({ space: S.MD }) {
@@ -93,10 +120,9 @@ export struct StatsContent {
             Row() {
               Button() { Text('〈').fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN) }
                 .width(48).height(48).accessibilityText('上个月').backgroundColor('transparent').onClick(() => { this.prevMonth(); })
-              Blank()
               Text(this.year + '年' + MONTH_NAMES[this.month - 1]).fontSize(18).fontWeight(FontWeight.Bold)
                 .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-              Blank()
+                .layoutWeight(1).textAlign(TextAlign.Center)
               Button() { Text('〉').fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN) }
                 .width(48).height(48).accessibilityText('下个月').backgroundColor('transparent').onClick(() => { this.nextMonth(); })
             }
@@ -131,8 +157,7 @@ export struct StatsContent {
                       resolveColors(this.darkMode).SELECTED_BG : Color.Transparent)
                     .accessibilityText(this.describe(cell))
                     .onClick(() => {
-                      this.selectedDay = cell.dateStr;
-                      this.daySummary = this.describe(cell);
+                      this.selectDay(cell);
                     })
                   }
                 }
@@ -149,6 +174,23 @@ export struct StatsContent {
               .backgroundColor(resolveColors(this.darkMode).BG)
               .borderRadius(R.SMALL).margin({ top: S.XS })
 
+            ForEach(this.dayRows, (row: MoodRecord) => {
+              Button({ type: ButtonType.Normal }) {
+                Row({ space: 10 }) {
+                  Image(getMoodIconResource(row.score)).width(28).height(28)
+                  Text(Mood.LABELS[row.score + 2]).layoutWeight(1).fontSize(F.BODY)
+                    .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+                  Text(this.time(row.timestamp)).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+                  Image($r('app.media.ml_next')).width(16).height(16).invert(this.darkMode ? 1 : 0)
+                }.width('100%').constraintSize({ minHeight: 50 })
+              }.padding(0).width('100%').backgroundColor(Color.Transparent)
+              .accessibilityText(this.time(row.timestamp) + '，' + Mood.LABELS[row.score + 2] + '，查看详情')
+              .onClick(() => {
+                this.getUIContext().getRouter().pushUrl({ url: 'pages/EntryDetail',
+                  params: { fromTab: 3, recordId: row.id } });
+              })
+            }, (row: MoodRecord) => row.id + ':' + row.score + ':' + row.timestamp)
+
           }
           .width('100%')
         }
@@ -159,59 +201,10 @@ export struct StatsContent {
             Text('本月情绪概览').fontSize(F.BODY).fontWeight(FontWeight.Bold)
               .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ bottom: S.MD })
 
-            Row() {
-              // 愉悦
-              Column() {
-                Image($r('app.media.ml_face_good')).width(32).height(32).objectFit(ImageFit.Contain)
-                Text(this.happyPercent + '%').fontSize(20).fontWeight(FontWeight.Bold)
-                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ top: S.XS })
-                Text('愉悦').fontSize(12).fontColor(resolveColors(this.darkMode).TEXT_GRAY).margin({ top: 2 })
-                Stack({ alignContent: Alignment.Start }) {
-                  Column().width(40).height(4).backgroundColor(resolveColors(this.darkMode).BAR_TRACK).borderRadius(2)
-                  Column().width(40 * this.happyPercent / 100).height(4).backgroundColor(resolveColors(this.darkMode).ACCENT_TEXT).borderRadius(2)
-                }.margin({ top: S.XS })
-              }.alignItems(HorizontalAlign.Center).layoutWeight(1)
-
-              Divider().vertical(true).height(60).color(resolveColors(this.darkMode).DIVIDER)
-
-              // 低落
-              Column() {
-                Image($r('app.media.ml_face_bad')).width(32).height(32).objectFit(ImageFit.Contain)
-                Text(this.sadPercent + '%').fontSize(20).fontWeight(FontWeight.Bold)
-                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ top: S.XS })
-                Text('低落').fontSize(12).fontColor(resolveColors(this.darkMode).TEXT_GRAY).margin({ top: 2 })
-                Stack({ alignContent: Alignment.Start }) {
-                  Column().width(40).height(4).backgroundColor(resolveColors(this.darkMode).BAR_TRACK).borderRadius(2)
-                  Column().width(40 * this.sadPercent / 100).height(4)
-                    .backgroundColor(resolveColors(this.darkMode).SUBTLE_INK).borderRadius(2)
-                }.margin({ top: S.XS })
-              }.alignItems(HorizontalAlign.Center).layoutWeight(1)
-
-              Divider().vertical(true).height(60).color(resolveColors(this.darkMode).DIVIDER)
-
-              // 平静
-              Column() {
-                Image($r('app.media.ml_face_neutral')).width(32).height(32).objectFit(ImageFit.Contain)
-                Text(this.neutralPercent + '%').fontSize(20).fontWeight(FontWeight.Bold)
-                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ top: S.XS })
-                Text('平静').fontSize(12).fontColor(resolveColors(this.darkMode).TEXT_GRAY).margin({ top: 2 })
-                Stack({ alignContent: Alignment.Start }) {
-                  Column().width(40).height(4).backgroundColor(resolveColors(this.darkMode).BAR_TRACK).borderRadius(2)
-                  Column().width(40 * this.neutralPercent / 100).height(4).backgroundColor(resolveColors(this.darkMode).BAR_NEUTRAL).borderRadius(2)
-                }.margin({ top: S.XS })
-              }.alignItems(HorizontalAlign.Center).layoutWeight(1)
-
-              Divider().vertical(true).height(60).color(resolveColors(this.darkMode).DIVIDER)
-
-              // 记录天数
-              Column() {
-                Image($r('app.media.ml_calendar')).width(32).height(32).invert(this.darkMode ? 1 : 0).objectFit(ImageFit.Contain)
-                Text(String(this.recordDays)).fontSize(20).fontWeight(FontWeight.Bold)
-                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ top: S.XS })
-                Text('记录天数').fontSize(12).fontColor(resolveColors(this.darkMode).TEXT_GRAY).margin({ top: 2 })
-              }.alignItems(HorizontalAlign.Center).layoutWeight(1)
-            }
-            .width('100%').alignItems(VerticalAlign.Top)
+            this.statLine('记录天数', this.recordDays + ' 天', $r('app.media.ml_calendar'), true)
+            this.statLine('愉悦', this.happyPercent + '%', $r('app.media.ml_face_good'), false)
+            this.statLine('平静', this.neutralPercent + '%', $r('app.media.ml_face_neutral'), false)
+            this.statLine('低落', this.sadPercent + '%', $r('app.media.ml_face_bad'), false)
           }
           .width('100%')
         }

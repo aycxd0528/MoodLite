@@ -159,13 +159,13 @@ struct AddEntry {
   build() {
     Column() {
       Row() {
-        Button('取消').height(46).fontSize(F.BODY).padding({ left: 8, right: 8 })
+        Button('取消').constraintSize({ minHeight: 46 }).fontSize(F.BODY).padding({ left: 8, right: 8 })
           .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           .enabled(!this.saving).onClick(() => {
             if (!this.onBackPress()) this.getUIContext().getRouter().back();
           })
         Blank()
-        Button(this.saving ? '保存中' : '完成').fontSize(F.BODY).fontWeight(FontWeight.Medium).height(46)
+        Button(this.saving ? '保存中' : '完成').fontSize(F.BODY).fontWeight(FontWeight.Medium).constraintSize({ minHeight: 46 })
           .id('commit-entry').backgroundColor(resolveColors(this.darkMode).ACTION_BG)
           .fontColor(resolveColors(this.darkMode).BTN_TEXT)
           .enabled(this.hasSelection && !this.saving)
@@ -208,7 +208,7 @@ struct AddEntry {
               .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
               .placeholderColor(resolveColors(this.darkMode).TEXT_GRAY)
               .onChange((input: string) => { this.customTag = input; }).onSubmit(() => { this.finishTag(); })
-            Button('添加').height(44).fontSize(F.BODY).enabled(!this.saving && this.customTag.trim().length > 0)
+            Button('添加').constraintSize({ minHeight: 44 }).fontSize(F.BODY).enabled(!this.saving && this.customTag.trim().length > 0)
               .backgroundColor(resolveColors(this.darkMode).CARD)
               .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
               .onClick(() => { this.finishTag(); })

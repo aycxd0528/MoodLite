@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { inflateSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 
@@ -11,7 +12,7 @@ const read = path => readFileSync(resolve(path),'utf8');
 const ui = name => read(src+'/'+name+'.ets');
 const pages = readdirSync(src+'/pages').filter(n=>n.endsWith('.ets')).map(n=>'pages/'+n.slice(0,-4));
 const modules = [...pages, 'common/components/MoodStrip','common/components/GlassCard','common/ThemeManager',
-  'common/styles','widget/pages/MoodWidgetCard','viewmodel/StatsViewModel','model/MoodRecord'];
+  'common/styles','common/SystemBarManager','widget/pages/MoodWidgetCard','viewmodel/StatsViewModel','model/MoodRecord'];
 
 test('all runtime surfaces, highlights and chart marks stay neutral in every mode',()=>{
   const invalid=[];
@@ -91,6 +92,8 @@ test('native navigation, flexible text, undo and non-color mood feedback',()=>{
   assert.match(strip,/Mood\.LABELS/);
   assert.match(ui('pages/HomeTab'),/\.id\('undo'\)/);
   assert.match(ui('pages/Stats'),/describe\(cell\)/);
+  assert.match(ui('pages/Stats'),/fromTab: 3, recordId: row.id/);
+  assert.match(ui('pages/EntryDetail'),/p\['fromTab'\] === 3/);
   assert.match(ui('pages/Stats'),/dayMark\(cell\)/);
   assert.doesNotMatch(ui('pages/Welcome'),/setTimeout|backdropBlur/);
 });
@@ -117,4 +120,25 @@ test('all native source media references remain valid after deleting legacy artw
   }
   assert.ok(!ui('pages/MainPage').includes('getAllRecords'));
   assert.ok(!ui('pages/HomeTab').includes('@Prop records'));
+});
+
+for (const check of ['verify-lightweight-scope','verify-release-hygiene']) {
+  test(check,()=>{
+    const result=execFileSync(process.execPath,['scripts/'+check+'.mjs'],{encoding:'utf8'});
+    assert.match(result,/verification passed/);
+  });
+}
+
+test('old theme preference can no longer tint the window or relaunch a retired skin',()=>{
+  for(const name of modules) assert.doesNotMatch(ui(name),/blossomPink|skyBlue|lavenderPurple|currentTheme/);
+  assert.match(ui('pages/Profile'),/hapticsEnabled/);
+  assert.match(ui('pages/AddEntry'),/minHeight: 46/);
+  assert.doesNotMatch(ui('pages/EntryDetail'),/lineHeight\(28\)/);
+});
+
+test('launcher bitmap and glyph sources stay small without a new runtime package',()=>{
+  const size = readdirSync(assets).reduce((sum,file)=>sum+readFileSync(assets+'/'+file).length,0) +
+    readFileSync('AppScope/resources/base/media/app_icon.png').length;
+  assert.ok(size < 150*1024, 'media source bytes: '+size);
+  console.log('Media sources (entry base + AppScope icon): '+size+' bytes');
 });

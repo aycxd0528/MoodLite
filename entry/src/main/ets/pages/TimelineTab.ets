@@ -153,7 +153,7 @@ export struct TimelineTab {
                             Text(r.text)
                               .fontSize(F.BODY).fontWeight(400)
                               .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-                              .margin({ top: 8 }).maxLines(3).lineHeight(22)
+                              .margin({ top: 8 }).maxLines(3)
                               .textOverflow({ overflow: TextOverflow.Ellipsis })
                           }
                         }
@@ -201,7 +201,7 @@ export struct TimelineTab {
           Text('可以切换月份，或回到今日记一笔').fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
             .margin({ top: S.XS })
         }
-        .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Center)
+        .width('100%').padding({ top: 74, left: 16, right: 16 }).justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Center)
       }
     }
     .width('100%').height('100%')

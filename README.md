@@ -5,10 +5,16 @@ HarmonyOS 原生离线心情日记。**源码候选版，不是应用市场正�
 - 今日：轻点一个表情，写入成功后就能看到记录、撤销或补一句。无需打开键盘。
 - ＋：想慢慢写时选心情，再按需添加笔记和标签。返回会确认未保存的修改。
 - 记录：按月和日期浏览，保留同一天的多次记录。
-- 统计：日历可读出日期、记录条数和心情；点选查看摘要与标签分布。
-- 设置：四套主题和深色模式；桌面 2×2 卡片只读取情绪摘要，不读取笔记、标签或位置。
+- 回顾：点日期直接展开当天各条记录，选一条就能看详情。月度摘要和标签分布也在这里。
+- 设置：纸白或墨黑两种外观，可关闭保存时的轻振；桌面 2×2 卡片只读取情绪摘要，不读取笔记、标签或位置。
 
 ![轻心记 2.0 界面设计示意，非设备截图](docs/moodlite-v2-preview.svg)
+
+## 界面与资源
+
+不再读取 1.0 的彩色主题偏好，不影响日记和已保留的深色设置。启动窗口、所有页面及 2×2 卡片均使用中性色。五种心情由轮廓表情、文字和读屏说明共同区分；回顾日历以符号和文字表示心情，不依赖颜色。四个标签页没有空白占位，＋是独立新建动作。底栏不遮挡列表末尾。
+
+首页取当天数据，记录与回顾只取当前月份。原始数据仍保留在应用内存索引，不夸大为分页数据库。直接比较 main 基线 `3c38e9f` 与 2.0 候选的资源树：两个模块的 media 文件从 53 个、12,346,866 字节变为 22 个、103,191 字节（少约 11.68 MiB）。这是未打包的源文件，不是安装包大小、启动或内存性能。
 
 ## 开发
 
@@ -21,6 +27,8 @@ CHECKS="$(mktemp -d)"
 npm install --prefix "$CHECKS" --ignore-scripts --no-audit --no-fund typescript@5.9.3
 export MOODLITE_TYPESCRIPT="$CHECKS/node_modules/typescript"
 node scripts/verify-offline.mjs
+node scripts/verify-lightweight-scope.mjs
+node scripts/verify-release-hygiene.mjs
 TZ=Asia/Shanghai node --test scripts/*.test.mjs
 TZ=America/Los_Angeles node --test scripts/journal-v2.test.mjs
 ```
