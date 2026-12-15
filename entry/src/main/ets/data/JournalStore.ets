@@ -29,7 +29,9 @@ export class JournalStore {
     } finally {
       check.close();
     }
-    const hasUsedV2: boolean = await preferences.get(MIGRATED_KEY, false) as boolean;
+    const marker = await preferences.get(MIGRATED_KEY, false);
+    if (typeof marker !== 'boolean') throw new Error('Journal metadata unavailable');
+    const hasUsedV2: boolean = marker;
     if (!imported) {
       if (hasUsedV2) throw new Error('Journal unavailable, refusing to restore stale backup');
       const raw = await preferences.get('records', '[]');

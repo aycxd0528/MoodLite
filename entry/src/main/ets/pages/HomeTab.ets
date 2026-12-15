@@ -15,6 +15,7 @@ export struct HomeTab {
   @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State recent: MoodRecord[] = [];
   @State count: number = 0;
+  @State generation: number = 0;
   @State receipt: MoodRecord | null = null;
   @State busy: boolean = false;
   @State error: string = '';
@@ -35,6 +36,7 @@ export struct HomeTab {
 
   onRecordsChange(): void {
     const rows = this.records.filter((r: MoodRecord) => r.dateStr === this.today);
+    this.generation++;
     this.recent = rows.slice(0, 3);
     this.count = rows.length;
     const receipt = this.receipt;
@@ -190,7 +192,7 @@ export struct HomeTab {
                 Divider().color(resolveColors(this.darkMode, this.currentTheme).DIVIDER)
               }
               this.recentRow(row)
-            }, (row: MoodRecord, index: number) => index + ':' + JSON.stringify(row))
+            }, (row: MoodRecord) => row.id + ':' + this.generation)
           }.width('100%').padding({ left: S.MD, right: S.MD })
           .borderRadius(R.CARD).backgroundColor(resolveColors(this.darkMode, this.currentTheme).CARD)
         } else {

@@ -387,3 +387,14 @@ test('a corrupt V2 row fails closed, never becomes a silent partial record', asy
   await assert.rejects(bad.manager.init({}));
   assert.equal(bad.manager.isReady(),false);
 });
+
+test('warm widget route cannot replace the active journal editor',()=>{
+  const source=readFileSync(resolve(root,'entryability/EntryAbility.ets'),'utf8');
+  const app=readFileSync(resolve(root,'widget/pages/MoodWidgetCard.ets'),'utf8');
+  const profile=JSON.parse(readFileSync(resolve('entry/src/main/resources/base/profile/form_config.json'),'utf8'));
+  assert.ok(profile.forms[0].supportDimensions.includes('2*2'));
+  assert.match(app,/targetPage: 'pages\/MainPage', tab: 0/);
+  assert.ok(source.includes("current.name === 'AddEntry'"));
+  assert.ok(source.indexOf("current.name === 'AddEntry'")<source.indexOf('uiRouter.replaceUrl('));
+  assert.doesNotMatch(app,/\b(text|tags|images|location|recordId)\b\s*:/);
+});

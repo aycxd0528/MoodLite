@@ -81,15 +81,6 @@ function uniqueDates(records: MoodRecord[]): string[] {
   return arr;
 }
 
-function sortDesc(arr: string[]): string[] {
-  const copy: string[] = [];
-  for (const v of arr) {
-    copy.push(v);
-  }
-  copy.sort();
-  copy.reverse();
-  return copy;
-}
 
 function parseYearMonth(dateStr: string): number[] {
   const parts = dateStr.split('-');

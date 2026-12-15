@@ -1,9 +1,41 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { buildEditedMoodRecord, parseMoodRecords } from '../main/ets/model/MoodRecordPolicy';
+import { buildEditedMoodRecord, parseMoodRecords, createMoodEntry, TapGuard, readLegacyJournal } from '../main/ets/model/MoodRecordPolicy';
 import { MoodRecord } from '../main/ets/model/MoodRecord';
 
 export default function moodRecordPolicyTest(): void {
   describe('MoodRecordPolicy', () => {
+    it('keepsAnExplicitNeutralWithoutTextAndRejectsUnknownScores', 0, () => {
+      const neutral = createMoodEntry(0, '', [], new Date(2026, 11, 31, 23, 59).getTime());
+      expect(neutral !== null).assertTrue();
+      if (neutral !== null) {
+        expect(neutral.score).assertEqual(0);
+        expect(neutral.text).assertEqual('');
+        expect(neutral.dateStr).assertEqual('2026-12-31');
+      }
+      expect(createMoodEntry(3, '', []) === null).assertTrue();
+    });
+
+    it('retriesFailedSavesButSuppressesDoubleTaps', 0, () => {
+      const guard = new TapGuard();
+      expect(guard.begin(1000)).assertTrue();
+      expect(guard.begin(2000)).assertFalse();
+      guard.end(false, 2050);
+      expect(guard.begin(2051)).assertTrue();
+      guard.end(true, 2100);
+      expect(guard.begin(2101)).assertFalse();
+      expect(guard.begin(3000)).assertTrue();
+    });
+
+    it('migrationRejectsPartialInputInsteadOfSilentlyDroppingRows', 0, () => {
+      let refused = false;
+      try {
+        readLegacyJournal('[null]');
+      } catch (_err) {
+        refused = true;
+      }
+      expect(refused).assertTrue();
+    });
+
     it('normalizesLegacyRecordsAndSortsNewestFirst', 0, () => {
       const raw: string = '[{"id":"old","timestamp":100,"dateStr":"2026-09-01","score":8,"text":"a"},' +
         '{"id":"","timestamp":200,"dateStr":"2026-09-02","score":0,"text":"bad"},' +
