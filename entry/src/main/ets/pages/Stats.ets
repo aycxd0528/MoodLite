@@ -4,7 +4,7 @@
 
 import { MoodRecord, CalendarDayItem, getMoodIconResource, recordsByKind } from '../model/MoodRecord';
 import { R, S, F, Mood } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
 import DataManager from '../data/DataManager';
 import {
@@ -149,7 +149,7 @@ export struct StatsContent {
   @Builder
   statLine(title: string, value: string, icon: Resource, template: boolean) {
     Row({ space: 12 }) {
-      Image(icon).width(28).height(28).invert(template && this.darkMode ? 1 : 0)
+      Image(icon).width(28).height(28).colorFilter(symbolFilter(template && this.darkMode))
       Text(title).fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN).layoutWeight(1)
       Text(value).fontSize(F.BODY).fontWeight(FontWeight.Medium).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
     }.width('100%').constraintSize({ minHeight: 46 })
@@ -232,7 +232,7 @@ export struct StatsContent {
                   Text(Mood.LABELS[row.score + 2]).layoutWeight(1).fontSize(F.BODY)
                     .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
                   Text(row.daily ? '整天' : this.time(row.timestamp)).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
-                  Image($r('app.media.ml_next')).width(16).height(16).invert(this.darkMode ? 1 : 0)
+                  Image($r('app.media.ml_next')).width(16).height(16).colorFilter(symbolFilter(this.darkMode))
                 }.width('100%').constraintSize({ minHeight: 50 })
               }.padding(0).width('100%').backgroundColor(Color.Transparent)
               .accessibilityText((row.daily ? '整天' : this.time(row.timestamp)) + '，' + Mood.LABELS[row.score + 2] + '，查看详情')

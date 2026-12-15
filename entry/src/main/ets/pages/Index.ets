@@ -8,7 +8,7 @@
 
 import DataManager from '../data/DataManager';
 import { S, F } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { syncSystemBars } from '../common/SystemBarManager';
 import {
   LaunchIntent,
@@ -187,7 +187,7 @@ struct Index {
             .margin({ top: S.MD })
         } else if (this.status === 'EMPTY') {
           // 兜底态 —— 即使数据为空，入口按钮必须可点
-          Image($r('app.media.ml_empty')).invert(this.darkMode ? 1 : 0)
+          Image($r('app.media.ml_empty')).colorFilter(symbolFilter(this.darkMode))
             .width(58).height(58)
             .objectFit(ImageFit.Contain)
             .opacity(0.8)
@@ -229,5 +229,6 @@ struct Index {
     }
     .width('100%').height('100%')
     .backgroundColor(resolveColors(this.darkMode).BG)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 }

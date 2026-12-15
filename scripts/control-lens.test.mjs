@@ -93,3 +93,16 @@ test('neutral paint extremes stay readable against the actual paper/ink bases, i
     }
   }
 });
+
+test('glass interpolates near neutral stops, not transparent black to opaque white',()=>{
+  const {lens}=loadLens();
+  for(const dark of [false,true]){
+    lens.darkMode=dark;
+    for (const held of [false,true]){
+      lens.held=held;
+      const ink=argb=>parseInt(argb.slice(-2),16);
+      // Renderers that interpolate unpremultiplied channels must not generate dark bands.
+      assert.ok(Math.abs(ink(lens.shade())-ink(lens.glint()))<=36);
+    }
+  }
+});

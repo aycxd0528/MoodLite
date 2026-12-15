@@ -1,10 +1,12 @@
 import window from '@ohos.window';
+import { resolveColors } from './ThemeManager';
 
 export function systemBarProperties(darkMode: boolean): window.SystemBarProperties {
   const contentColor: string = darkMode ? '#FFFFFF' : '#181818';
+  const background: string = resolveColors(darkMode).BG;
   return {
-    statusBarColor: '#00000000',
-    navigationBarColor: '#00000000',
+    statusBarColor: background,
+    navigationBarColor: background,
     statusBarContentColor: contentColor,
     navigationBarContentColor: contentColor,
     enableStatusBarAnimation: true,

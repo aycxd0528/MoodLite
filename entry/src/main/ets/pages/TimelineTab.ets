@@ -4,7 +4,7 @@
  */
 
 import { S, F, Mood } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
 import { MoodRecord, getMoodIconResource, feelingText } from '../model/MoodRecord';
 import DataManager from '../data/DataManager';
@@ -200,7 +200,7 @@ export struct TimelineTab {
       if (this.dayGroups.length === 0) {
         Column() {
           Image($r('app.media.ml_empty'))
-            .width(54).height(54).objectFit(ImageFit.Contain).invert(this.darkMode ? 1 : 0)
+            .width(54).height(54).objectFit(ImageFit.Contain).colorFilter(symbolFilter(this.darkMode))
             .opacity(0.8)
           Text('这个月还没有记录').fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
             .margin({ top: S.MD })

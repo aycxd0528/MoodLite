@@ -245,7 +245,7 @@ struct AddEntry {
       }.width('100%').padding({ left: 13, right: 13, top: 13, bottom: 13 })
     }.layoutWeight(1).constraintSize({ minHeight: 68 }).padding(0).borderRadius(18)
     .backgroundColor(resolveColors(this.darkMode).CARD)
-    .border({ width: this.daily === whole ? 1.6 : 0, color: resolveColors(this.darkMode).ACCENT_TEXT })
+    .borderWidth(this.daily === whole ? 1.6 : 0).borderColor(resolveColors(this.darkMode).ACCENT_TEXT)
     .id(whole ? 'scope-day' : 'scope-now')
     .accessibilityText(label + '，' + this.scopeCaption(whole) + (this.daily === whole ? '，已选中' : ''))
     .enabled(!this.saving).onClick(() => { this.selectScope(whole); })
@@ -400,7 +400,8 @@ struct AddEntry {
           if (!this.isEdit) { this.noteField() }
         }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
         .padding({ top: 12, left: 18, right: 18, bottom: 44 })
-      }.width('100%').layoutWeight(1).scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
+      }.width('100%').layoutWeight(1).scrollBar(BarState.Off).align(Alignment.Top).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
     }.width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 }

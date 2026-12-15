@@ -1,6 +1,6 @@
 import { ControlLens } from '../common/components/ControlLens';
 import { Mood, R, S, F } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { MoodStrip } from '../common/components/MoodStrip';
 import { MoodRecord, getMoodIconResource, formatDateStr, feelingText } from '../model/MoodRecord';
 import { createMoodEntry, TapGuard } from '../model/MoodRecordPolicy';
@@ -208,7 +208,7 @@ export struct HomeTab {
           .borderRadius(R.CARD).backgroundColor(resolveColors(this.darkMode).CARD)
         } else {
           Column({ space: 10 }) {
-            Image($r('app.media.ml_empty')).width(38).height(38).invert(this.darkMode ? 1 : 0)
+            Image($r('app.media.ml_empty')).width(38).height(38).colorFilter(symbolFilter(this.darkMode))
             Text('今天还没有记录').fontSize(F.BODY).fontWeight(FontWeight.Medium)
               .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
             Text('轻点上方表情，或用下方 ＋ 写一笔').fontSize(F.CAPTION).textAlign(TextAlign.Center)
@@ -217,6 +217,6 @@ export struct HomeTab {
         }
       }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
       .padding({ top: S.HEADER_TOP, bottom: S.BOTTOM_BREATH, left: 18, right: 18 })
-    }.width('100%').height('100%').scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
+    }.width('100%').height('100%').scrollBar(BarState.Off).align(Alignment.Top).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
   }
 }

@@ -1,6 +1,6 @@
 import DataManager from '../data/DataManager';
 import { F, R, S } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 
 @Component
 export struct Profile {
@@ -11,7 +11,7 @@ export struct Profile {
 
   @Builder
   icon(resource: Resource) {
-    Image(resource).width(24).height(24).objectFit(ImageFit.Contain).invert(this.darkMode ? 1 : 0)
+    Image(resource).width(24).height(24).objectFit(ImageFit.Contain).colorFilter(symbolFilter(this.darkMode))
   }
 
   @Builder
@@ -20,7 +20,7 @@ export struct Profile {
       Row({ space: S.SM }) {
         this.icon(resource)
         Text(title).layoutWeight(1).fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-        Image($r('app.media.ml_next')).width(18).height(18).opacity(0.68).invert(this.darkMode ? 1 : 0)
+        Image($r('app.media.ml_next')).width(18).height(18).opacity(0.68).colorFilter(symbolFilter(this.darkMode))
       }.width('100%').constraintSize({ minHeight: 58 })
     }.width('100%').padding(0).backgroundColor(Color.Transparent)
     .accessibilityText(title)
@@ -88,6 +88,6 @@ export struct Profile {
           .fontColor(resolveColors(this.darkMode).TEXT_GRAY).padding({ left: 6, right: 6 })
       }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
       .padding({ top: S.HEADER_TOP, bottom: S.BOTTOM_BREATH, left: 18, right: 18 })
-    }.width('100%').height('100%').edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring).scrollBar(BarState.Off)
+    }.width('100%').height('100%').align(Alignment.Top).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring).scrollBar(BarState.Off)
   }
 }

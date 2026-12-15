@@ -190,3 +190,20 @@ test('five snap points, both entry types and the accessible tap alternative rema
   assert.match(ui('pages/TimelineTab'),/feelingText\(r\)/);
   assert.match(ui('pages/HomeTab'),/row\.daily \? '整天'/);
 });
+
+test('phone controls avoid status bars and short scroll content stays anchored during updates',()=>{
+  assert.match(ui('entryability/EntryAbility'),/\.setWindowLayoutFullScreen\(false\)/);
+  for (const page of ['HomeTab','Profile','AddEntry']) {
+    assert.ok(ui('pages/'+page).includes('.align(Alignment.Top)'),page);
+  }
+});
+
+test('SVG templates keep their transparent corners, and selection strokes keep rounded corners',()=>{
+  const invalid=pages.filter(p=>ui(p).includes('.invert('));
+  assert.deepEqual(invalid,[]);
+  assert.ok(ui('pages/MainPage').includes('.colorFilter('));
+  for (const page of ['pages/AddEntry','common/components/MoodStrip']) {
+    assert.ok(ui(page).includes('.borderWidth('));
+    assert.ok(ui(page).includes('.borderRadius('));
+  }
+});

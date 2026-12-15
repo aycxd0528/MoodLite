@@ -24,17 +24,31 @@ function fixture(initial = '[]', db = new DatabaseSync(':memory:')) {
   let release;
   const held = new Promise(r => { release = r; });
   const adapter = {
-    beginTransaction() { db.exec('BEGIN'); },
-    commit() { db.exec('COMMIT'); },
-    rollBack() { db.exec('ROLLBACK'); },
+    async createTransaction() {
+      db.exec('BEGIN');
+      return {
+        batchInsert: (table,rows) => adapter.batchInsert(table,rows),
+        querySql: (sql,args) => adapter.querySql(sql,args,true),
+        insert: (table,row) => adapter.batchInsert(table,[row]),
+        async commit() {
+          if (faults.commit) throw Error('commit failed');
+          db.exec('COMMIT');
+        },
+        async rollback() { db.exec('ROLLBACK'); }
+      };
+    },
     async executeSql(sql, args = []) {
       if (faults.write && /INSERT|DELETE|UPDATE/.test(sql)) throw Error('disk');
       db.prepare(sql).run(...args);
     },
-    async querySql(sql, args = []) {
+    async querySql(sql, args = [], onWriter = false) {
+      // Native RdbStore reads can be served by a separate connection. Only a
+      // transaction-bound query sees this import before COMMIT.
+      if (db.isTransaction && !onWriter) throw Error('reader cannot verify a pending write');
       const stmt = db.prepare(sql);
       const cols = stmt.columns().map(c => c.name);
       const rows = stmt.all(...args);
+      if (onWriter && faults.readback && rows.length) rows.pop();
       let pos = -1;
       return {
         goToFirstRow() { pos = 0; return rows.length > 0; },
@@ -587,4 +601,32 @@ test('two day composers cannot overwrite each other; retrying the losing draft a
   assert.equal(all.length,2);
   assert.equal(all.find(r=>r.daily).score,2);
   assert.equal(all.find(r=>!r.daily).text,'未丢失的草稿');
+});
+
+test('legacy migration verifies both 128+1 batches inside one writer transaction',async()=>{
+  const rows=Array.from({length:129},(_,i)=>sample('legacy-'+i,1000+i));
+  const raw=JSON.stringify(rows);
+  const f=fixture(raw);
+  await f.manager.init({});
+  assert.deepEqual(plain(await f.manager.getAllRecords()),rows.reverse());
+  assert.equal(f.store.get('records'),raw);
+  assert.equal(f.store.get('journal_v2_ready'),true);
+});
+
+test('short readback or rejected commit leaves rows, import markers and backup retryable',async()=>{
+  for (const failure of ['readback','commit']){
+    const raw=JSON.stringify([sample('legacy')]);
+    const f=fixture(raw);
+    f.faults[failure]=true;
+    await assert.rejects(f.manager.init({}));
+    assert.equal(f.manager.isReady(),false);
+    assert.equal(f.db.isTransaction,false);
+    assert.equal(f.db.prepare('SELECT count(*) n FROM journal').get().n,0);
+    assert.equal(f.db.prepare('SELECT count(*) n FROM journal_meta').get().n,0);
+    assert.equal(f.store.get('records'),raw);
+    assert.equal(f.store.has('journal_v2_ready'),false);
+    f.faults[failure]=false;
+    await f.manager.init({});
+    assert.deepEqual(plain(await f.manager.getAllRecords()),[sample('legacy')]);
+  }
 });

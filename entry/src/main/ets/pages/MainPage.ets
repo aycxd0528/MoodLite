@@ -1,7 +1,7 @@
 import { ControlLens } from '../common/components/ControlLens';
 import DataManager from '../data/DataManager';
 import { S, F, L } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { formatDateStr } from '../model/MoodRecord';
 import { HomeTab } from './HomeTab';
 import { TimelineTab } from './TimelineTab';
@@ -114,7 +114,7 @@ struct MainPage {
     Button({ type: ButtonType.Normal }) {
       Column({ space: 4 }) {
         Image(icon).width(23).height(23).objectFit(ImageFit.Contain)
-          .invert(this.darkMode ? 1 : 0)
+          .colorFilter(symbolFilter(this.darkMode))
         Text(title).fontSize(12).fontWeight(this.tab === key ? FontWeight.Bold : FontWeight.Medium)
           .fontColor(this.tab === key ? resolveColors(this.darkMode).ACCENT_TEXT : resolveColors(this.darkMode).TEXT_GRAY)
       }.width('100%').padding({ top: 7, bottom: 7 })
@@ -155,7 +155,7 @@ struct MainPage {
             this.destination(0, '今日', $r('app.media.ml_today'))
             this.destination(1, '记录', $r('app.media.ml_journal'))
             Button({ type: ButtonType.Circle }) {
-              Image($r('app.media.ml_plus')).width(26).height(26).invert(this.darkMode ? 0 : 1)
+              Image($r('app.media.ml_plus')).width(26).height(26).colorFilter(symbolFilter(!this.darkMode))
             }.width(48).height(48).padding(0).margin({ left: 4, right: 4 })
             .enabled(!this.opening).backgroundColor(resolveColors(this.darkMode).ACTION_BG)
             .id('write-entry').accessibilityText('写一条带文字或标签的心情')
@@ -167,5 +167,6 @@ struct MainPage {
       }.width('94%').constraintSize({ maxWidth: 540 }).margin({ top: 6, bottom: 10 })
     }
     .width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 }

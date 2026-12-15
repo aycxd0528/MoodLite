@@ -3,6 +3,7 @@ import dataPreferences from '@ohos.data.preferences';
 import { MoodRecord } from '../model/MoodRecord';
 import { checkedJournalRow, readLegacyJournal } from '../model/MoodRecordPolicy';
 
+const SELECT_ROWS = 'SELECT id, payload FROM journal ORDER BY stamp DESC, id ASC';
 const MIGRATED_KEY = 'journal_v2_ready';
 
 /**
@@ -46,13 +47,15 @@ export class JournalStore {
       await preferences.flush();
       this.markerDirty = false;
     }
-    const records = await this.readAll(db);
+    const records = this.readRows(await db.querySql(SELECT_ROWS));
     this.db = db;
     return records;
   }
 
   private async importAll(db: relationalStore.RdbStore, original: MoodRecord[]): Promise<void> {
-    db.beginTransaction();
+    // Store-level queries can be routed to a reader that cannot see pending
+    // batches. Keep insertion, exact readback and the marker on one writer.
+    const tx = await db.createTransaction();
     try {
       const expected: Map<string, string> = new Map<string, string>();
       const batch: relationalStore.ValuesBucket[] = [];
@@ -61,26 +64,25 @@ export class JournalStore {
         expected.set(record.id, payload);
         batch.push({ id: record.id, stamp: record.timestamp, payload: payload });
         if (batch.length === 128) {
-          await db.batchInsert('journal', batch);
+          await tx.batchInsert('journal', batch);
           batch.length = 0;
         }
       }
-      if (batch.length > 0) await db.batchInsert('journal', batch);
-      const actual: MoodRecord[] = await this.readAll(db);
+      if (batch.length > 0) await tx.batchInsert('journal', batch);
+      const actual: MoodRecord[] = this.readRows(await tx.querySql(SELECT_ROWS));
       if (actual.length !== expected.size) throw new Error('Journal count mismatch');
       for (const row of actual) {
         if (expected.get(row.id) !== JSON.stringify(row)) throw new Error('Journal mismatch');
       }
-      await db.executeSql('INSERT INTO journal_meta(version) VALUES(2)');
-      db.commit();
+      await tx.insert('journal_meta', { version: 2 });
+      await tx.commit();
     } catch (_err) {
-      db.rollBack();
+      await tx.rollback();
       throw new Error('Journal import rolled back');
     }
   }
 
-  private async readAll(db: relationalStore.RdbStore): Promise<MoodRecord[]> {
-    const cursor = await db.querySql('SELECT id, payload FROM journal ORDER BY stamp DESC, id ASC');
+  private readRows(cursor: relationalStore.ResultSet): MoodRecord[] {
     const result: MoodRecord[] = [];
     try {
       const count = cursor.rowCount;

@@ -38,8 +38,8 @@ export struct MoodStrip {
         }
         .layoutWeight(1).padding(0).constraintSize({ minWidth: 44, minHeight: 86 }).borderRadius(R.SMALL + 4)
         .backgroundColor(this.active === score ? resolveColors(this.darkMode).SELECTED_BG : Color.Transparent)
-        .border({ width: this.active === score ? 1.7 : 0,
-          color: resolveColors(this.darkMode).ACCENT_TEXT })
+        .borderWidth(this.active === score ? 1.7 : 0)
+        .borderColor(resolveColors(this.darkMode).ACCENT_TEXT)
         .enabled(!this.busy)
         .id((this.immediate ? 'quick-' : 'choose-') + String(score + 2))
         .accessibilityText((this.immediate ? '立即记录，' : '选择，') + Mood.LABELS[score + 2] +

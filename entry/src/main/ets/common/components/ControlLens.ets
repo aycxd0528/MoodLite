@@ -27,13 +27,13 @@ export struct ControlLens {
   private glint(): string {
     if (this.reduceTransparency) return '#00FFFFFF';
     const active = !this.reduceMotion && this.held;
-    if (this.darkMode) return active ? '#1BFFFFFF' : '#10FFFFFF';
+    if (this.darkMode) return active ? '#B83E3E3E' : '#A3363636';
     return active ? '#FFFFFFFF' : '#D0FFFFFF';
   }
 
   private shade(): string {
     if (this.reduceTransparency) return '#00000000';
-    return this.darkMode ? '#33000000' : '#0B000000';
+    return this.darkMode ? '#951B1B1B' : '#B5EDEDED';
   }
 
   private track(event: TouchEvent): void {
@@ -70,8 +70,8 @@ export struct ControlLens {
       .linearGradient({
         angle: 115,
         colors: [
-          [this.glint(), 0], [this.shade(), this.focus - 0.16],
-          [this.glint(), this.focus], [this.shade(), this.focus + 0.16],
+          [this.glint(), 0], [this.shade(), this.focus - 0.17],
+          [this.glint(), this.focus], [this.shade(), this.focus + 0.17],
           [this.glint(), 1]
         ]
       })

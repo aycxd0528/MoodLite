@@ -4,7 +4,7 @@
 
 import { GlassCard } from '../common/components/GlassCard';
 import { F, R, S } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { syncSystemBars } from '../common/SystemBarManager';
 
 interface PrivacyItem {
@@ -43,7 +43,7 @@ struct DataPrivacyPage {
 
           Row() {
             Image($r('app.media.ml_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
-              .invert(this.darkMode ? 1 : 0)
+              .colorFilter(symbolFilter(this.darkMode))
               .onClick(() => { this.getUIContext().getRouter().back(); })
             Blank()
           }
@@ -58,7 +58,7 @@ struct DataPrivacyPage {
               Column({ space: S.SM }) {
                 Image($r('app.media.ml_shield'))
                   .width(48).height(48).objectFit(ImageFit.Contain)
-                  .invert(this.darkMode ? 1 : 0)
+                  .colorFilter(symbolFilter(this.darkMode))
                 Text('你的心情，只属于你')
                   .fontSize(F.SUBTITLE).fontWeight(FontWeight.Bold)
                   .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
@@ -117,5 +117,6 @@ struct DataPrivacyPage {
     }
     .width('100%').height('100%')
     .backgroundColor(resolveColors(this.darkMode).BG)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 }

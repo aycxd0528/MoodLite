@@ -42,6 +42,7 @@ struct Welcome {
           .enabled(!this.starting).onClick(() => { this.start(); })
       }.width('100%').constraintSize({ maxWidth: 460 }).padding({ left: 30, right: 30, top: 52, bottom: 44 })
     }.width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
     .scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
   }
 }

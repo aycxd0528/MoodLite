@@ -4,7 +4,7 @@
 
 import DataManager from '../data/DataManager';
 import { Mood, R, S, F } from '../common/styles';
-import { resolveColors } from '../common/ThemeManager';
+import { resolveColors, symbolFilter } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
 import { MoodRecord, getMoodIconResource, feelingText } from '../model/MoodRecord';
 import { clearEditPayload, setEditPayload } from '../common/EditBridge';
@@ -160,11 +160,11 @@ struct EntryDetail {
 
         Row() {
           Image($r('app.media.ml_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
-            .invert(this.darkMode ? 1 : 0)
+            .colorFilter(symbolFilter(this.darkMode))
             .onClick(() => { this.getUIContext().getRouter().back(); })
           Blank()
           Row({ space: 6 }) {
-            Image($r('app.media.ml_edit')).width(16).height(16).invert(this.darkMode ? 0 : 1)
+            Image($r('app.media.ml_edit')).width(16).height(16).colorFilter(symbolFilter(!this.darkMode))
             Text('编辑').fontSize(14).fontWeight(FontWeight.Medium).fontColor(resolveColors(this.darkMode).BTN_TEXT)
           }
           .padding({ left: 16, right: 16, top: 8, bottom: 8 })
@@ -232,7 +232,7 @@ struct EntryDetail {
             Button() {
               Row({ space: 6 }) {
                 Image($r('app.media.ml_delete')).width(16).height(16)
-                  .invert(this.darkMode ? 1 : 0)
+                  .colorFilter(symbolFilter(this.darkMode))
                 Text('删除记录').fontSize(F.BODY)
                   .fontColor(resolveColors(this.darkMode).DELETE_TEXT)
               }
@@ -252,5 +252,6 @@ struct EntryDetail {
     }
     .width('100%').height('100%')
     .backgroundColor(resolveColors(this.darkMode).BG)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
   }
 }

@@ -30,8 +30,8 @@ export default class EntryAbility extends UIAbility {
   onWindowStageCreate(windowStage: window.WindowStage): void {
     try {
       const mainWindow = windowStage.getMainWindowSync();
-      mainWindow.setWindowLayoutFullScreen(true).catch((err: Error) => {
-        console.error('[MoodLite] Full-screen setup failed: ' + JSON.stringify(err));
+      mainWindow.setWindowLayoutFullScreen(false).catch((err: Error) => {
+        console.error('[MoodLite] Safe layout setup failed: ' + JSON.stringify(err));
       });
       mainWindow.setWindowSystemBarProperties(systemBarProperties(false)).catch((err: Error) => {
         console.error('[MoodLite] System bar setup failed: ' + JSON.stringify(err));
