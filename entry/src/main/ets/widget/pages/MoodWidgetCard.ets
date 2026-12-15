@@ -1,7 +1,7 @@
 /**
- * MoodWidgetCard — 2×2 桌面情绪小组件 (v3.0 极简今日状态)
+ * MoodWidgetCard — 2×2 桌面情绪小组件 (2.0 今日状态)
  *
- * 仅展示今日情绪表情、标签与连续记录天数，整体点击拉起主应用。
+ * 仅展示今日心情、连续记录天数和记录入口，整体点击拉起主应用。
  * 支持暗色模式自适应。
  */
 
@@ -46,7 +46,7 @@ struct MoodWidgetCard {
           .objectFit(ImageFit.Contain)
           .margin({ bottom: 6 })
 
-        Text(this.moodLabel)
+        Text(this.moodLabel === 'MoodLite' ? '记下此刻' : this.moodLabel)
           .fontSize(14)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.darkMode ? '#E8E8EC' : '#1A1A1A')
@@ -55,6 +55,10 @@ struct MoodWidgetCard {
         if (this.streak > 0) {
           Text('连续 ' + this.streak + ' 天')
             .fontSize(11)
+            .fontColor(this.darkMode ? WIDGET_DARK_SECONDARY : WIDGET_LIGHT_SECONDARY)
+            .margin({ top: 3 })
+        } else {
+          Text('轻点打开轻心记').fontSize(11)
             .fontColor(this.darkMode ? WIDGET_DARK_SECONDARY : WIDGET_LIGHT_SECONDARY)
             .margin({ top: 3 })
         }

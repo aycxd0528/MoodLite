@@ -263,7 +263,7 @@ function controller(f, name) {
   const history = { backs:0, pushes:[], discard:false, vibration:0 };
   const mock = {
     getRouter:()=>({
-      getParams:()=>({fromTab:0}),
+      getParams:()=>({fromTab:0}), getLength:()=>2,
       pushUrl:async options=>{if(f.faults.push) throw Error('router'); history.pushes.push(options);},
       back:()=>{history.backs++;}
     }),

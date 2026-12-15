@@ -139,16 +139,24 @@ export function readLegacyJournal(raw: string): MoodRecord[] {
   const records: MoodRecord[] = [];
   const ids: Set<string> = new Set<string>();
   for (const item of items as Object[]) {
-    const record: MoodRecord | null = normalizeMoodRecord(item);
-    if (record === null || ids.has(record.id)) throw new Error('Invalid or duplicate journal entry');
-    const original: RawMoodRecord = item as RawMoodRecord;
-    if ((original.text !== undefined && original.text !== record.text) ||
-      (original.location !== undefined && original.location !== record.location) ||
-      (original.tags !== undefined && JSON.stringify(original.tags) !== JSON.stringify(record.tags)) ||
-      (original.images !== undefined && JSON.stringify(original.images) !== JSON.stringify(record.images)) ||
-      Number(original.score) !== record.score) throw new Error('Lossy journal conversion');
+    const record: MoodRecord = checkedJournalRow(item);
+    if (ids.has(record.id)) throw new Error('Duplicate journal entry');
     ids.add(record.id);
     records.push(record);
   }
   return records;
+}
+
+/** Validate all persisted fields, rather than silently coercing malformed notes or tags. */
+export function checkedJournalRow(item: Object): MoodRecord {
+  const record: MoodRecord | null = normalizeMoodRecord(item);
+  if (record === null || !Number.isSafeInteger(record.timestamp) ||
+    !Number.isFinite(new Date(record.timestamp).getTime())) throw new Error('Invalid journal entry');
+  const original: RawMoodRecord = item as RawMoodRecord;
+  if ((original.text !== undefined && original.text !== record.text) ||
+    (original.location !== undefined && original.location !== record.location) ||
+    (original.tags !== undefined && JSON.stringify(original.tags) !== JSON.stringify(record.tags)) ||
+    (original.images !== undefined && JSON.stringify(original.images) !== JSON.stringify(record.images)) ||
+    Number(original.score) !== record.score) throw new Error('Lossy journal conversion');
+  return record;
 }

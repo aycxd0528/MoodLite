@@ -1,7 +1,7 @@
 import { JournalStore } from './JournalStore';
 import dataPreferences from '@ohos.data.preferences';
 import { MoodRecord } from '../model/MoodRecord';
-import { normalizeMoodRecord } from '../model/MoodRecordPolicy';
+import { checkedJournalRow, normalizeMoodRecord } from '../model/MoodRecordPolicy';
 import WidgetSyncManager from '../common/utils/WidgetSyncManager';
 
 const STORE_NAME = 'moodlite_db';
@@ -139,8 +139,7 @@ class DataManager {
   async saveRecord(record: MoodRecord): Promise<boolean> {
     return this.enqueue(async () => {
       if (!this.ready) return false;
-      const saved = normalizeMoodRecord(record);
-      if (saved === null) return false;
+      const saved: MoodRecord = checkedJournalRow(record);
       const next: MoodRecord[] = this.cache.filter((item: MoodRecord) => item.id !== saved.id);
       const pos: number = next.findIndex((item: MoodRecord) =>
         item.timestamp < saved.timestamp || (item.timestamp === saved.timestamp && item.id > saved.id));

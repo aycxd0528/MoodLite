@@ -1,7 +1,7 @@
 import relationalStore from '@ohos.data.relationalStore';
 import dataPreferences from '@ohos.data.preferences';
 import { MoodRecord } from '../model/MoodRecord';
-import { normalizeMoodRecord, readLegacyJournal } from '../model/MoodRecordPolicy';
+import { checkedJournalRow, readLegacyJournal } from '../model/MoodRecordPolicy';
 
 const MIGRATED_KEY = 'journal_v2_ready';
 
@@ -12,6 +12,7 @@ const MIGRATED_KEY = 'journal_v2_ready';
  */
 export class JournalStore {
   private db: relationalStore.RdbStore | null = null;
+  private markerDirty: boolean = false;
 
   async open(context: Context, preferences: dataPreferences.Preferences): Promise<MoodRecord[]> {
     const config: relationalStore.StoreConfig = {
@@ -37,9 +38,11 @@ export class JournalStore {
       await this.importAll(db, original);
     }
     // If this flush fails, no writes are enabled. A retry sees the RDB marker.
-    if (!hasUsedV2) {
+    if (!hasUsedV2 || this.markerDirty) {
+      this.markerDirty = true;
       await preferences.put(MIGRATED_KEY, true);
       await preferences.flush();
+      this.markerDirty = false;
     }
     const records = await this.readAll(db);
     this.db = db;
@@ -78,15 +81,17 @@ export class JournalStore {
     const cursor = await db.querySql('SELECT id, payload FROM journal ORDER BY stamp DESC, id ASC');
     const result: MoodRecord[] = [];
     try {
+      const count = cursor.rowCount;
       const key: number = cursor.getColumnIndex('id');
       const value: number = cursor.getColumnIndex('payload');
       if (cursor.goToFirstRow()) {
         do {
-          const record = normalizeMoodRecord(JSON.parse(cursor.getString(value)) as Object);
+          const record = checkedJournalRow(JSON.parse(cursor.getString(value)) as Object);
           if (!record || record.id !== cursor.getString(key)) throw new Error('Unreadable journal row');
           result.push(record);
         } while (cursor.goToNextRow());
       }
+      if (count !== result.length) throw new Error('Incomplete journal read');
     } finally {
       cursor.close();
     }

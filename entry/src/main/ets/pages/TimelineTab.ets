@@ -12,7 +12,6 @@ import { recordsForMonth, heatmapColor, computeMoodCode as calcMoodCode } from '
 interface DayGroup {
   dateStr: string;
   records: MoodRecord[];
-  dominantScore: number;
 }
 
 @Component
@@ -49,14 +48,11 @@ export struct TimelineTab {
     const map = new Map<string, DayGroup>();
     for (const r of records) {
       let dg = map.get(r.dateStr);
-      if (!dg) { dg = { dateStr: r.dateStr, records: [], dominantScore: 0 }; map.set(r.dateStr, dg); }
+      if (!dg) { dg = { dateStr: r.dateStr, records: [] }; map.set(r.dateStr, dg); }
       dg.records.push(r);
     }
     const result: DayGroup[] = [];
     map.forEach((v) => {
-      let sum = 0;
-      for (const r of v.records) sum += r.score;
-      v.dominantScore = sum / v.records.length;
       // 最新记录优先，与本地存储和首页的排序保持一致。
       v.records.sort((a, b) => b.timestamp - a.timestamp);
       result.push(v);

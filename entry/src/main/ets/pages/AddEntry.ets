@@ -126,7 +126,15 @@ struct AddEntry {
     if (!this.pageActive) return;
     confirmWrite();
     AppStorage.setOrCreate('moodlite_tab', this.fromTab);
-    this.getUIContext().getRouter().back();
+    const router = this.getUIContext().getRouter();
+    if (Number(router.getLength()) > 1) {
+      router.back();
+    } else {
+      router.replaceUrl({ url: 'pages/MainPage' }).catch(() => {
+        this.error = '记录已保存，请返回首页查看。';
+        this.saving = false;
+      });
+    }
   }
 
   pageTransition() {
