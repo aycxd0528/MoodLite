@@ -51,6 +51,44 @@ function expectContrast(theme, colors, foreground, background, minimum) {
   );
 }
 
+test('emotion inks, green actions and destructive text keep contrast in both appearances',()=>{
+  const foregrounds=['ACCENT_TEXT','MOOD_LOW','MOOD_CALM','MOOD_MIXED','DELETE_TEXT'];
+  for(const [theme, colors] of palettes()){
+    for(const key of foregrounds){
+      for(const surface of ['BG','CARD','SELECTED_BG']) {
+        expectContrast(theme,colors,key,surface,4.5);
+      }
+      assert.doesNotMatch(colors[key],/^#([0-9A-F]{2})\1\1$/);
+    }
+    assert.equal(new Set(foregrounds.map(key=>colors[key])).size,foregrounds.length);
+    expectContrast(theme,colors,'DANGER_FG','DANGER_BG',4.5);
+    for(const mark of ['ACCENT_TEXT','MOOD_LOW','MOOD_CALM']) {
+      expectContrast(theme,colors,mark,'BAR_TRACK',3);
+    }
+  }
+});
+
+test('five mood stamps match the preview and preserve contrast in the widget and selected strip',()=>{
+  const preview=source('docs/moodlite-v2-preview.svg');
+  const colors=new Set();
+  const names=['terrible','bad','neutral','good','awesome'];
+  for(const [i,name] of names.entries()){
+    const icon=source('entry/src/main/resources/base/media/ml_face_'+name+'.svg');
+    const [,paper,ink]=icon.match(/<rect [^>]*fill="(#[0-9A-F]{6})" stroke="(#[0-9A-F]{6})"/);
+    assert.doesNotMatch(paper,/^#([0-9A-F]{2})\1\1$/);
+    assert.ok(contrastRatio(paper,ink)>=4.5,name+' feature contrast');
+    assert.match(icon,/<path [^>]*stroke="#181818"/);
+    assert.equal(ink,'#181818');
+    const symbol=preview.split('<symbol id="face'+i+'"')[1].split('</symbol>')[0];
+    const paths=xml=>xml.slice(xml.indexOf('<rect'),xml.lastIndexOf('/>')+2).trim();
+    assert.equal(paths(symbol),paths(icon),name+' differs in preview');
+    for(const base of ['#1D1D1D','#353535','#171717']) assert.ok(contrastRatio(paper,base)>=3);
+    for(const base of ['#FFFFFF','#EAEAEA','#FAFAFA']) assert.ok(contrastRatio(ink,base)>=3);
+    colors.add(paper);
+  }
+  assert.equal(colors.size,5);
+});
+
 test('all theme text and action colors meet the cloud-test contrast thresholds', () => {
   const themes = palettes();
   assert.deepEqual([...themes.keys()], ['Paper','Ink']);

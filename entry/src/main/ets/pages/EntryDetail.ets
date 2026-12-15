@@ -34,7 +34,7 @@ struct DeleteConfirmDialog {
         Button(this.confirming ? '删除中…' : '删除')
           .fontSize(14)
           .backgroundColor(resolveColors(this.darkMode).DANGER_BG)
-          .fontColor(resolveColors(this.darkMode).BTN_TEXT)
+          .fontColor(resolveColors(this.darkMode).DANGER_FG)
           .layoutWeight(1)
           .enabled(!this.confirming)
           .onClick(async () => {

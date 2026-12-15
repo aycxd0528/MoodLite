@@ -14,10 +14,18 @@ const pages = readdirSync(src+'/pages').filter(n=>n.endsWith('.ets')).map(n=>'pa
 const modules = [...pages, 'common/components/MoodStrip','common/components/GlassCard','common/ThemeManager',
   'common/styles','common/SystemBarManager','widget/pages/MoodWidgetCard','viewmodel/StatsViewModel','model/MoodRecord'];
 
-test('all runtime surfaces, highlights and chart marks stay neutral in every mode',()=>{
+test('paper, ink, card, selection and control backgrounds stay neutral; only semantic inks can vary',()=>{
+  const pigment = /\b(?:ACCENT_TEXT|MOOD_LOW|MOOD_CALM|MOOD_MIXED|DELETE_TEXT|DANGER_FG)\b/g;
   const invalid=[];
   for(const name of modules){
-    const code=ui(name);
+    // Data bars represent scores, not page backgrounds. No other surface may take a foreground tint.
+    const source=ui(name);
+    const code=name==='common/styles'
+      ? source.replace(/\b(?:ACCENT_TEXT|MOOD_LOW|MOOD_CALM|MOOD_MIXED|DELETE_TEXT|DANGER_FG):\s*'#[0-9A-F]{6}'/g,'')
+      : source;
+    for(const m of code.matchAll(/\.backgroundColor\(((?:[^()]|\([^()]*\))*)\)/g)){
+      if(!m[1].includes('td.avgScore')) assert.doesNotMatch(m[1],pigment,name+': background tint');
+    }
     if (/\.(?:linearGradient|radialGradient|sweepGradient)\(/.test(code)) invalid.push(name+':gradient');
     const rgb=[...code.matchAll(/#(?:[a-f0-9]{2})?([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})\b/gi),
       ...code.matchAll(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/g)];
@@ -31,7 +39,7 @@ test('all runtime surfaces, highlights and chart marks stay neutral in every mod
   }
 });
 
-test('entire visible asset graph resolves to the new hand-drawn neutral glyphs',()=>{
+test('navigation stays monochrome; colored moods remain distinguishable by shape alone',()=>{
   const names = new Set(modules.flatMap(path=>[...ui(path).matchAll(/app\.media\.(\w+)/g)].map(m=>m[1])));
   const present = readdirSync(assets);
   assert.deepEqual([...names].filter(n=>!n.startsWith('ml_') && n!=='app_icon'),[],
@@ -42,17 +50,32 @@ test('entire visible asset graph resolves to the new hand-drawn neutral glyphs',
     const xml = read(assets+'/'+name+'.svg');
     assert.match(xml,/<svg[^>]+viewBox=/);
     assert.doesNotMatch(xml,/<(?:image|script|foreignObject|linearGradient|radialGradient)|href=/);
-    for(const color of xml.matchAll(/#([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})\b/gi)) {
+    const face = name.startsWith('ml_face_');
+    const strokes = face ? xml.replace(/<rect ([^>]*)fill="#[0-9A-F]{6}"/,'<rect $1') : xml;
+    for(const color of strokes.matchAll(/#([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})\b/gi)) {
       assert.equal(color[1],color[2]);assert.equal(color[2],color[3]);
     }
-    if(name.startsWith('ml_face_')){
+    if(face){
       assert.ok(ui('widget/pages/MoodWidgetCard').includes('app.media.'+name));
       assert.ok(ui('model/MoodRecord').includes('app.media.'+name));
-      faces.add(createHash('sha256').update(xml).digest('hex'));
+      faces.add(createHash('sha256').update(xml.replace(/#[0-9A-F]{6}/g, '#000000')).digest('hex'));
     }
   }
   assert.equal(faces.size,5);
   assert.ok(names.size>=20);
+});
+
+test('calendar symbols, selected navigation, text cursors and destructive actions use the correct ink',()=>{
+  const stats=ui('pages/Stats');
+  assert.match(stats,/Text\(this\.dayMark\(cell\)\)[^\n]*\n\s*\.fontColor\(this\.dayInk\(cell\)\)/);
+  assert.ok(stats.includes("['', '−', '○', '+', '±']"));
+  for(const token of ['MOOD_LOW','MOOD_CALM','MOOD_MIXED','ACCENT_TEXT']) {
+    assert.ok(stats.includes('.'+token));
+  }
+  assert.match(ui('pages/MainPage'),/this\.tab === key \? resolveColors\(this\.darkMode\)\.ACCENT_TEXT/);
+  assert.equal((ui('pages/AddEntry').match(/\.caretColor\(resolveColors\(this\.darkMode\)\.ACCENT_TEXT\)/g)||[]).length,2);
+  assert.match(ui('pages/EntryDetail'),/\.DANGER_BG\)\s*\.fontColor\(resolveColors\(this\.darkMode\)\.DANGER_FG\)/);
+  assert.match(ui('pages/HomeTab'),/Text\(this\.error\).*\.DELETE_TEXT/);
 });
 
 test('launcher, splash, header and settings share the new full-size ink icon',()=>{

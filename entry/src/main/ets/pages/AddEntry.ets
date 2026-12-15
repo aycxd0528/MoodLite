@@ -196,6 +196,7 @@ struct AddEntry {
             .borderRadius(R.CARD).padding(18).fontSize(17).id('note')
             .backgroundColor(resolveColors(this.darkMode).CARD)
             .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+            .caretColor(resolveColors(this.darkMode).ACCENT_TEXT)
             .placeholderColor(resolveColors(this.darkMode).TEXT_GRAY)
             .enabled(!this.saving).onChange((value: string) => { this.txt = value; })
 
@@ -209,6 +210,7 @@ struct AddEntry {
               .fontSize(F.BODY).maxLength(24).enabled(!this.saving)
               .backgroundColor(resolveColors(this.darkMode).CARD)
               .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+              .caretColor(resolveColors(this.darkMode).ACCENT_TEXT)
               .placeholderColor(resolveColors(this.darkMode).TEXT_GRAY)
               .onChange((input: string) => { this.customTag = input; }).onSubmit(() => { this.finishTag(); })
             Button('添加').constraintSize({ minHeight: 44 }).fontSize(F.BODY).enabled(!this.saving && this.customTag.trim().length > 0)

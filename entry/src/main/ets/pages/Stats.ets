@@ -78,6 +78,15 @@ export struct StatsContent {
     return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
   }
 
+  private dayInk(cell: CalendarDayItem): string {
+    const ink = resolveColors(this.darkMode);
+    if (cell.moodCode === 1) return ink.MOOD_LOW;
+    if (cell.moodCode === 2) return ink.MOOD_CALM;
+    if (cell.moodCode === 3) return ink.ACCENT_TEXT;
+    if (cell.moodCode === 4) return ink.MOOD_MIXED;
+    return ink.TEXT_MAIN;
+  }
+
   private dayMark(cell: CalendarDayItem): string {
     const marks: string[] = ['', '−', '○', '+', '±'];
     return marks[cell.moodCode];
@@ -150,7 +159,7 @@ export struct StatsContent {
                           .fontColor(cell.count > 0 ? resolveColors(this.darkMode).TEXT_MAIN :
                             resolveColors(this.darkMode).TEXT_GRAY)
                         Text(this.dayMark(cell)).fontSize(12).fontWeight(FontWeight.Bold)
-                          .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+                          .fontColor(this.dayInk(cell))
                       }.justifyContent(FlexAlign.Center).width('100%').height('100%')
                     }
                     .padding(0).width('100%').height('100%').borderRadius(10)
@@ -231,8 +240,8 @@ export struct StatsContent {
                         .width(Math.max(3, Math.round(100 * td.count / this.tagDistributions[0].count)) + '%')
                         .backgroundColor(
                           td.avgScore >= 0.5 ? resolveColors(this.darkMode).ACCENT_TEXT
-                          : td.avgScore <= -0.5 ? resolveColors(this.darkMode).SUBTLE_INK
-                          : (resolveColors(this.darkMode).BAR_NEUTRAL)
+                          : td.avgScore <= -0.5 ? resolveColors(this.darkMode).MOOD_LOW
+                          : resolveColors(this.darkMode).MOOD_CALM
                         )
                         .borderRadius(4)
                     }
@@ -248,8 +257,8 @@ export struct StatsContent {
                       .fontSize(F.TINY)
                       .fontColor(
                         td.avgScore >= 0.5 ? resolveColors(this.darkMode).ACCENT_TEXT
-                        : td.avgScore <= -0.5 ? resolveColors(this.darkMode).SUBTLE_INK
-                        : resolveColors(this.darkMode).TEXT_GRAY
+                        : td.avgScore <= -0.5 ? resolveColors(this.darkMode).MOOD_LOW
+                        : resolveColors(this.darkMode).MOOD_CALM
                       )
                   }
                   .alignItems(HorizontalAlign.End).width(48)

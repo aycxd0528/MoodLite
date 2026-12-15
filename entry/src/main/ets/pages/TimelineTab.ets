@@ -73,8 +73,8 @@ export struct TimelineTab {
 
   getEmotionColor(score: number): string {
     if (score >= 0.5) return resolveColors(this.darkMode).ACCENT_TEXT;
-    if (score <= -0.5) return resolveColors(this.darkMode).SUBTLE_INK;
-    return resolveColors(this.darkMode).TEXT_GRAY;
+    if (score <= -0.5) return resolveColors(this.darkMode).MOOD_LOW;
+    return resolveColors(this.darkMode).MOOD_CALM;
   }
 
   getMonthLabel(): string {

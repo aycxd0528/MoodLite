@@ -184,7 +184,7 @@ export struct HomeTab {
         .backgroundColor(resolveColors(this.darkMode).CARD).borderRadius(R.CARD)
 
         if (this.error) {
-          Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+          Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).DELETE_TEXT)
         }
         Row() {
           Text('今日片段').fontSize(20).fontWeight(FontWeight.Bold)

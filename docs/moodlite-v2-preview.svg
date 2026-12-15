@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1320 1154" width="1320" height="1154" role="img" aria-label="轻心记 2.0 界面示意，非设备截图">
 <defs>
 <symbol id="face0" viewBox="0 0 40 40">
-<rect x="2" y="2" width="36" height="36" rx="15" fill="#FAFAFA" stroke="#181818" stroke-width="2.2"/>
+<rect x="2" y="2" width="36" height="36" rx="15" fill="#C8ADE7" stroke="#181818" stroke-width="2.2"/>
   <path d="M10 14l5 2-5 2M30 14l-5 2 5 2M14 27Q20 19 26 27M10 22q-3 4 0 4 3 0 0-4Z" stroke="#181818" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="face1" viewBox="0 0 40 40">
-<rect x="2" y="2" width="36" height="36" rx="15" fill="#FAFAFA" stroke="#181818" stroke-width="2.2"/>
+<rect x="2" y="2" width="36" height="36" rx="15" fill="#F1B282" stroke="#181818" stroke-width="2.2"/>
   <path d="M12 16v2M28 16v2M14 26Q20 22 26 26M10 12l5-2M30 12l-5-2" stroke="#181818" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="face2" viewBox="0 0 40 40">
-<rect x="2" y="2" width="36" height="36" rx="15" fill="#FAFAFA" stroke="#181818" stroke-width="2.2"/>
+<rect x="2" y="2" width="36" height="36" rx="15" fill="#C5D5AA" stroke="#181818" stroke-width="2.2"/>
   <path d="M13 15v3M27 15v3M15 25h10" stroke="#181818" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="face3" viewBox="0 0 40 40">
-<rect x="2" y="2" width="36" height="36" rx="15" fill="#FAFAFA" stroke="#181818" stroke-width="2.2"/>
+<rect x="2" y="2" width="36" height="36" rx="15" fill="#83D6B2" stroke="#181818" stroke-width="2.2"/>
   <path d="M13 15v3M27 15v3M14 23Q20 30 26 23" stroke="#181818" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="face4" viewBox="0 0 40 40">
-<rect x="2" y="2" width="36" height="36" rx="15" fill="#FAFAFA" stroke="#181818" stroke-width="2.2"/>
+<rect x="2" y="2" width="36" height="36" rx="15" fill="#FFD05D" stroke="#181818" stroke-width="2.2"/>
   <path d="M10 17Q13 11 16 17M24 17Q27 11 30 17M13 22q7 3 14 0Q20 35 13 22Z" stroke="#181818" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="brand" viewBox="0 0 1024 1024">
@@ -45,7 +45,7 @@
 <rect x="311" y="23.5" width="3" height="5.5" rx="1" fill="#151515" />
 <rect x="316" y="21" width="3" height="8" rx="1" fill="#151515" />
 <rect x="321" y="18.5" width="3" height="10.5" rx="1" fill="#151515" />
-<text x="24" y="80" text-anchor="start" font-size="14" fill="#181818" font-weight="600">12月15日   星期二</text>
+<text x="24" y="80" text-anchor="start" font-size="14" fill="#00654C" font-weight="600">12月15日   星期二</text>
 <text x="24" y="122" text-anchor="start" font-size="30" fill="#151515" font-weight="700">此刻，心情如何？</text>
 <rect x="18" y="153" width="354" height="176" rx="24" fill="#FFFFFF" />
 <use xlink:href="#face0" x="41" y="180" width="40" height="40"/>
@@ -54,16 +54,16 @@
 <text x="128" y="242" text-anchor="middle" font-size="13" fill="#151515" font-weight="500">不太好</text>
 <use xlink:href="#face2" x="175" y="180" width="40" height="40"/>
 <text x="195" y="242" text-anchor="middle" font-size="13" fill="#151515" font-weight="500">平静</text>
-<rect x="232" y="169" width="60" height="88" rx="15" fill="#EAEAEA" stroke="#181818" stroke-width="1.5"/>
+<rect x="232" y="169" width="60" height="88" rx="15" fill="#EAEAEA" stroke="#00654C" stroke-width="1.5"/>
 <use xlink:href="#face3" x="240.5" y="178.5" width="43" height="43"/>
-<text x="262" y="242" text-anchor="middle" font-size="13" fill="#181818" font-weight="700">不错</text>
+<text x="262" y="242" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">不错</text>
 <use xlink:href="#face4" x="309" y="180" width="40" height="40"/>
 <text x="329" y="242" text-anchor="middle" font-size="13" fill="#151515" font-weight="500">很棒</text>
 <path d="M36 267 L354 267" stroke="#E3E3E3" stroke-width="1" stroke-linecap="round" fill="none"/>
 <text x="39" y="303" text-anchor="start" font-size="14" fill="#151515" font-weight="500">已记录 · 不错</text>
 <text x="224" y="303" text-anchor="start" font-size="14" fill="#606060" font-weight="500">撤销</text>
 <rect x="287" y="275" width="68" height="44" rx="22" fill="#EAEAEA" />
-<text x="321" y="303" text-anchor="middle" font-size="14" fill="#181818" font-weight="600">补一句</text>
+<text x="321" y="303" text-anchor="middle" font-size="14" fill="#00654C" font-weight="600">补一句</text>
 <text x="24" y="385" text-anchor="start" font-size="20" fill="#151515" font-weight="700">今日片段</text>
 <text x="362" y="385" text-anchor="end" font-size="14" fill="#606060" font-weight="500">3 条</text>
 <rect x="18" y="404" width="354" height="241" rx="24" fill="#FFFFFF" />
@@ -90,7 +90,7 @@
 <path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5V15l-6 6H7.5A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3ZM15 21v-3.5a2.5 2.5 0 0 1 2.5-2.5H21M9 9v1m6-1v1M9 13q3 3 6 0"/>
 </g>
 </g>
-<text x="53" y="747" text-anchor="middle" font-size="12" fill="#181818" font-weight="700">今日</text>
+<text x="53" y="747" text-anchor="middle" font-size="12" fill="#00654C" font-weight="700">今日</text>
 <g transform="translate(113 707)">
 <g fill="none" stroke="#181818" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
 <path d="M6 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v18m3-13h6m-6 4h4"/>
@@ -128,7 +128,7 @@
 <rect x="316" y="21" width="3" height="8" rx="1" fill="#F8F8F8" />
 <rect x="321" y="18.5" width="3" height="10.5" rx="1" fill="#F8F8F8" />
 <text x="25" y="82" text-anchor="start" font-size="16" fill="#F8F8F8" font-weight="500">取消</text>
-<rect x="296" y="52" width="76" height="46" rx="23" fill="#F8F8F8" />
+<rect x="296" y="52" width="76" height="46" rx="23" fill="#F5F5F5" />
 <text x="334" y="81" text-anchor="middle" font-size="16" fill="#151515" font-weight="600">完成</text>
 <text x="21" y="144" text-anchor="start" font-size="28" fill="#F8F8F8" font-weight="700">编辑记录</text>
 <rect x="18" y="171" width="354" height="143" rx="24" fill="#1D1D1D" />
@@ -139,14 +139,14 @@
 <text x="128" y="288" text-anchor="middle" font-size="13" fill="#F8F8F8" font-weight="500">不太好</text>
 <use xlink:href="#face2" x="175" y="226" width="40" height="40"/>
 <text x="195" y="288" text-anchor="middle" font-size="13" fill="#F8F8F8" font-weight="500">平静</text>
-<rect x="232" y="215" width="60" height="88" rx="15" fill="#353535" stroke="#FFFFFF" stroke-width="1.5"/>
+<rect x="232" y="215" width="60" height="88" rx="15" fill="#353535" stroke="#83DFBC" stroke-width="1.5"/>
 <use xlink:href="#face3" x="240.5" y="224.5" width="43" height="43"/>
-<text x="262" y="288" text-anchor="middle" font-size="13" fill="#FFFFFF" font-weight="700">不错</text>
+<text x="262" y="288" text-anchor="middle" font-size="13" fill="#83DFBC" font-weight="700">不错</text>
 <use xlink:href="#face4" x="309" y="226" width="40" height="40"/>
 <text x="329" y="288" text-anchor="middle" font-size="13" fill="#F8F8F8" font-weight="500">很棒</text>
 <rect x="18" y="330" width="354" height="152" rx="24" fill="#1D1D1D" />
 <text x="36" y="366" text-anchor="start" font-size="17" fill="#F8F8F8" font-weight="500">早上的风刚刚好。</text>
-<path d="M174 348 L174 370" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+<path d="M174 348 L174 370" stroke="#83DFBC" stroke-width="1.8" stroke-linecap="round" fill="none"/>
 <text x="20" y="524" text-anchor="start" font-size="14" fill="#B9B9B9" font-weight="600">标签 · 选填</text>
 <g transform="translate(18 542)">
 <rect x="0" y="0" width="75" height="44" rx="22" fill="#1D1D1D" />
@@ -173,13 +173,13 @@
 <text x="37" y="28" text-anchor="middle" font-size="14" fill="#F8F8F8" font-weight="500">阅读</text>
 </g>
 <g transform="translate(186 595)">
-<rect x="0" y="0" width="75" height="44" rx="22" fill="#F8F8F8" />
+<rect x="0" y="0" width="75" height="44" rx="22" fill="#F5F5F5" />
 <text x="37" y="28" text-anchor="middle" font-size="14" fill="#151515" font-weight="500">散步</text>
 </g>
 <rect x="18" y="668" width="263" height="48" rx="24" fill="#1D1D1D" />
 <text x="37" y="698" text-anchor="start" font-size="16" fill="#B9B9B9" font-weight="500">自定义标签</text>
 <rect x="294" y="670" width="78" height="44" rx="22" fill="#1D1D1D" />
-<text x="333" y="698" text-anchor="middle" font-size="16" fill="#FFFFFF" font-weight="500">添加</text>
+<text x="333" y="698" text-anchor="middle" font-size="16" fill="#83DFBC" font-weight="500">添加</text>
 <rect x="132" y="784" width="126" height="4" rx="2" fill="#F8F8F8" />
 </g>
 <g transform="translate(886 128)">
@@ -205,33 +205,33 @@
 <text x="286" y="215" text-anchor="middle" font-size="12" fill="#606060" font-weight="500">五</text>
 <text x="331.5" y="215" text-anchor="middle" font-size="12" fill="#606060" font-weight="500">六</text>
 <text x="149.5" y="246" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">1</text>
-<text x="149.5" y="261" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">+</text>
+<text x="149.5" y="261" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">+</text>
 <text x="195" y="246" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">2</text>
-<text x="195" y="261" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">○</text>
+<text x="195" y="261" text-anchor="middle" font-size="13" fill="#526334" font-weight="700">○</text>
 <text x="240.5" y="246" text-anchor="middle" font-size="13" fill="#606060" font-weight="400">3</text>
 <text x="286" y="246" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">4</text>
-<text x="286" y="261" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">○</text>
+<text x="286" y="261" text-anchor="middle" font-size="13" fill="#526334" font-weight="700">○</text>
 <text x="331.5" y="246" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">5</text>
-<text x="331.5" y="261" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">−</text>
+<text x="331.5" y="261" text-anchor="middle" font-size="13" fill="#71458B" font-weight="700">−</text>
 <text x="58.5" y="293" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">6</text>
-<text x="58.5" y="308" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">○</text>
+<text x="58.5" y="308" text-anchor="middle" font-size="13" fill="#526334" font-weight="700">○</text>
 <text x="104" y="293" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">7</text>
-<text x="104" y="308" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">+</text>
+<text x="104" y="308" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">+</text>
 <text x="149.5" y="293" text-anchor="middle" font-size="13" fill="#606060" font-weight="400">8</text>
 <text x="195" y="293" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">9</text>
-<text x="195" y="308" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">○</text>
+<text x="195" y="308" text-anchor="middle" font-size="13" fill="#526334" font-weight="700">○</text>
 <text x="240.5" y="293" text-anchor="middle" font-size="13" fill="#606060" font-weight="400">10</text>
 <text x="286" y="293" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">11</text>
-<text x="286" y="308" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">+</text>
+<text x="286" y="308" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">+</text>
 <text x="331.5" y="293" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">12</text>
-<text x="331.5" y="308" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">−</text>
+<text x="331.5" y="308" text-anchor="middle" font-size="13" fill="#71458B" font-weight="700">−</text>
 <text x="58.5" y="340" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">13</text>
-<text x="58.5" y="355" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">+</text>
+<text x="58.5" y="355" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">+</text>
 <text x="104" y="340" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">14</text>
-<text x="104" y="355" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">+</text>
+<text x="104" y="355" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">+</text>
 <rect x="129.5" y="318" width="40" height="41" rx="10" fill="#EAEAEA" />
 <text x="149.5" y="340" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">15</text>
-<text x="149.5" y="355" text-anchor="middle" font-size="13" fill="#151515" font-weight="700">+</text>
+<text x="149.5" y="355" text-anchor="middle" font-size="13" fill="#00654C" font-weight="700">+</text>
 <text x="195" y="340" text-anchor="middle" font-size="13" fill="#606060" font-weight="400">16</text>
 <text x="240.5" y="340" text-anchor="middle" font-size="13" fill="#606060" font-weight="400">17</text>
 <text x="286" y="340" text-anchor="middle" font-size="13" fill="#606060" font-weight="400">18</text>
@@ -299,7 +299,7 @@
 <path d="M4 18V9a1.6 1.6 0 0 1 3.2 0v9a1.6 1.6 0 0 1-3.2 0Zm6.4 0V5.5a1.6 1.6 0 0 1 3.2 0V18a1.6 1.6 0 0 1-3.2 0Zm6.4 0v-5.5a1.6 1.6 0 0 1 3.2 0V18a1.6 1.6 0 0 1-3.2 0Z"/>
 </g>
 </g>
-<text x="265" y="747" text-anchor="middle" font-size="12" fill="#181818" font-weight="700">回顾</text>
+<text x="265" y="747" text-anchor="middle" font-size="12" fill="#00654C" font-weight="700">回顾</text>
 <g transform="translate(325 707)">
 <g fill="none" stroke="#181818" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
 <path d="M3 7h5m5 0h8M3 17h8m5 0h5 M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0m3 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/>
@@ -318,14 +318,14 @@
 <g transform="translate(226 965)">
 <rect x="0" y="0" width="148" height="148" rx="28" fill="#FAFAFA" />
 <use xlink:href="#face3" x="46" y="21" width="56" height="56"/>
-<text x="74" y="101" text-anchor="middle" font-size="16" fill="#151515" font-weight="700">愉悦</text>
-<text x="74" y="122" text-anchor="middle" font-size="12" fill="#606060" font-weight="500">连续 4 天</text>
+<text x="74" y="101" text-anchor="middle" font-size="16" fill="#141414" font-weight="700">愉悦</text>
+<text x="74" y="122" text-anchor="middle" font-size="12" fill="#565656" font-weight="500">连续 4 天</text>
 </g>
 <g transform="translate(402 965)">
 <rect x="0" y="0" width="148" height="148" rx="28" fill="#171717" />
 <use xlink:href="#face2" x="46" y="21" width="56" height="56"/>
 <text x="74" y="101" text-anchor="middle" font-size="16" fill="#FFFFFF" font-weight="700">平静</text>
-<text x="74" y="122" text-anchor="middle" font-size="12" fill="#B9B9B9" font-weight="500">连续 4 天</text>
+<text x="74" y="122" text-anchor="middle" font-size="12" fill="#BABABA" font-weight="500">连续 4 天</text>
 </g>
 <text x="590" y="1002" text-anchor="start" font-size="23" fill="#151515" font-weight="700">微笑折页</text>
 <text x="590" y="1044" text-anchor="start" font-size="17" fill="#151515" font-weight="500">从桌面卡片进入今日，点一下表情就能记录。</text>

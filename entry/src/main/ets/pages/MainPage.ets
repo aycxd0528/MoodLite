@@ -115,7 +115,7 @@ struct MainPage {
         Image(icon).width(23).height(23).objectFit(ImageFit.Contain)
           .invert(this.darkMode ? 1 : 0)
         Text(title).fontSize(12).fontWeight(this.tab === key ? FontWeight.Bold : FontWeight.Medium)
-          .fontColor(this.tab === key ? resolveColors(this.darkMode).TEXT_MAIN : resolveColors(this.darkMode).TEXT_GRAY)
+          .fontColor(this.tab === key ? resolveColors(this.darkMode).ACCENT_TEXT : resolveColors(this.darkMode).TEXT_GRAY)
       }.width('100%').padding({ top: 7, bottom: 7 })
     }.layoutWeight(1).padding(0).borderRadius(20).constraintSize({ minHeight: 52, minWidth: 44 })
     .backgroundColor(this.tab === key ? resolveColors(this.darkMode).SELECTED_BG : Color.Transparent)
