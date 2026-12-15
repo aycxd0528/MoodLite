@@ -6,7 +6,7 @@ import DataManager from '../data/DataManager';
 import { Mood, R, S, F } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
-import { MoodRecord, getMoodIconResource } from '../model/MoodRecord';
+import { MoodRecord, getMoodIconResource, feelingText } from '../model/MoodRecord';
 import { clearEditPayload, setEditPayload } from '../common/EditBridge';
 import { syncSystemBars } from '../common/SystemBarManager';
 
@@ -136,6 +136,9 @@ struct EntryDetail {
 
   formatDate(dateStr: string): string {
     const parts = dateStr.split('-');
+    if (this.record && this.record.daily) {
+      return parts[0] + '年' + Number(parts[1]) + '月' + Number(parts[2]) + '日 · 整天的心情';
+    }
     const date = new Date(this.record ? this.record.timestamp : Date.now());
     return parts[0] + '年' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日   ' +
       String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
@@ -198,6 +201,10 @@ struct EntryDetail {
                   .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                   .margin({ top: 4, bottom: 20 })
 
+                if (this.record.feelings) {
+                  Text(feelingText(this.record)).fontSize(F.BODY).textAlign(TextAlign.Center)
+                    .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ bottom: 14 })
+                }
                 if (this.record.tags && this.record.tags.length > 0) {
                   Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Center }) {
                     ForEach(this.record.tags, (t: string) => {

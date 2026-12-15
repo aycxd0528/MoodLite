@@ -1,4 +1,4 @@
-import { MoodRecord, formatDateStr, getMoodEmoji, getMoodLabel } from '../model/MoodRecord';
+import { MoodRecord, formatDateStr, getMoodEmoji, getMoodLabel, recordsByKind } from '../model/MoodRecord';
 import { calcStreak, countUniqueRecordDays, recordsForMonth } from './StatsViewModel';
 
 export interface WidgetSummary {
@@ -71,14 +71,19 @@ export function buildWidgetSummary(
   let neutral: number = 0;
 
   for (const record of monthRecords) {
-    if (record.score >= 1) happy++;
-    else if (record.score <= -1) sad++;
-    else neutral++;
     if (record.dateStr === today && (todayRecord === null || record.timestamp > todayRecord.timestamp)) {
       todayRecord = record;
     }
   }
 
+  // The face follows the latest entry. Keep ratios and calendar in that same scope.
+  // A streak still counts unique recorded days of either kind, not submissions.
+  const scope = recordsByKind(monthRecords, todayRecord !== null && todayRecord.daily === true);
+  for (const record of scope) {
+    if (record.score >= 1) happy++;
+    else if (record.score <= -1) sad++;
+    else neutral++;
+  }
   const total: number = happy + sad + neutral;
   const happyPercent: number = total > 0 ? Math.round(happy * 100 / total) : 0;
   const sadPercent: number = total > 0 ? Math.round(sad * 100 / total) : 0;
@@ -87,7 +92,7 @@ export function buildWidgetSummary(
   return {
     dayKey: today,
     mood: todayRecord ? getMoodEmoji(todayRecord.score) : '😐',
-    moodLabel: todayRecord ? getMoodLabel(todayRecord.score) : 'MoodLite',
+    moodLabel: todayRecord ? (todayRecord.daily ? '整天 · ' : '') + getMoodLabel(todayRecord.score) : 'MoodLite',
     todayMood: todayRecord ? getMoodLabel(todayRecord.score) : '--',
     todayScore: todayRecord ? todayRecord.score : 0,
     streak: calcStreak(records, now).currentStreak,
@@ -96,7 +101,7 @@ export function buildWidgetSummary(
     sadPercent: sadPercent,
     neutralPercent: neutralPercent,
     darkMode: darkMode ? 1 : 0,
-    monthDays: buildCompactMonthData(monthRecords, year, month),
+    monthDays: buildCompactMonthData(scope, year, month),
   };
 }
 

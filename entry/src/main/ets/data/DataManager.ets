@@ -183,6 +183,11 @@ class DataManager {
       if (!this.ready) return false;
       const saved: MoodRecord = checkedJournalRow(record);
       const previous = this.cache.find((item: MoodRecord) => item.id === saved.id);
+      // Resolve conflicts inside the serialized write, not only in the composer.
+      if (previous && (previous.daily !== saved.daily ||
+        (saved.daily && (previous.dateStr !== saved.dateStr || previous.timestamp !== saved.timestamp)))) return false;
+      if (saved.daily && this.todaySnapshot(saved.dateStr).some((row: MoodRecord) =>
+        row.daily === true && row.id !== saved.id)) return false;
       const next: MoodRecord[] = previous ? this.cache.filter((item: MoodRecord) => item.id !== saved.id) : [...this.cache];
       this.insertSorted(next, saved);
       await this.journal.put(saved);
@@ -199,7 +204,7 @@ class DataManager {
   }
 
   async undoNew(record: MoodRecord): Promise<boolean> {
-    if (record.text.length || record.tags.length || record.location.length || record.images.length) return false;
+    if (record.daily || record.feelings || record.text.length || record.tags.length || record.location.length || record.images.length) return false;
     return this.remove(record.id, record);
   }
 

@@ -14,7 +14,7 @@ export type RefreshHandler = () => void | Promise<void>;
 let _refreshHandler: RefreshHandler | null = null;
 
 function copyRecord(record: MoodRecord): MoodRecord {
-  return {
+  const copy: MoodRecord = {
     id: record.id,
     timestamp: record.timestamp,
     dateStr: record.dateStr,
@@ -24,6 +24,9 @@ function copyRecord(record: MoodRecord): MoodRecord {
     location: record.location,
     tags: [...record.tags],
   };
+  if (record.daily === true) copy.daily = true;
+  if (record.feelings) copy.feelings = [...record.feelings];
+  return copy;
 }
 
 /** 设置编辑数据，并隔离页面间的数组引用。 */

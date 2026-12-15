@@ -2,7 +2,7 @@
  * StatsContent — 情绪统计看板 (内嵌组件，使用 StatsViewModel 聚合层)
  */
 
-import { MoodRecord, CalendarDayItem, getMoodIconResource } from '../model/MoodRecord';
+import { MoodRecord, CalendarDayItem, getMoodIconResource, recordsByKind } from '../model/MoodRecord';
 import { R, S, F, Mood } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
@@ -24,6 +24,11 @@ export struct StatsContent {
   @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @Prop @Watch('onRecordsChange') revision: number = -1;
   @State selectedDay: string = '';
+  @State daily: boolean = false;
+  @State momentCount: number = 0;
+  @State dayCount: number = 0;
+  @State commonFeelings: string = '';
+  private choseScope: boolean = false;
   @State daySummary: string = '';
   @State dayRows: MoodRecord[] = [];
   @State year: number = new Date().getFullYear();
@@ -39,8 +44,20 @@ export struct StatsContent {
 
   onRecordsChange(): void { this.refresh(); }
 
+  showScope(daily: boolean): void {
+    this.choseScope = true;
+    this.daily = daily;
+    this.refresh();
+  }
+
   refresh(): void {
-    const monthRecords: MoodRecord[] = DataManager.monthSnapshot(this.year, this.month);
+    const monthRows = DataManager.monthSnapshot(this.year, this.month);
+    this.dayCount = recordsByKind(monthRows, true).length;
+    this.momentCount = monthRows.length - this.dayCount;
+    if (!this.choseScope && monthRows.length > 0) this.daily = this.momentCount === 0;
+    const monthRecords = recordsByKind(monthRows, this.daily);
+    this.commonFeelings = calcTagDistribution(monthRecords, true).slice(0, 3)
+      .map((item: TagDistribution) => item.tag + ' ' + item.count + ' 次').join('   ·   ');
 
     this.calendarCells = generateCalendarGrid(this.year, this.month, monthRecords);
     this.tagDistributions = calcTagDistribution(monthRecords);
@@ -70,7 +87,7 @@ export struct StatsContent {
     if (!cell.isCurrentMonth) return;
     this.selectedDay = cell.dateStr;
     this.daySummary = this.describe(cell);
-    this.dayRows = DataManager.todaySnapshot(cell.dateStr);
+    this.dayRows = recordsByKind(DataManager.todaySnapshot(cell.dateStr), this.daily);
   }
 
   private time(stamp: number): string {
@@ -110,6 +127,25 @@ export struct StatsContent {
     this.refresh();
   }
 
+  private scopeLabel(daily: boolean): string {
+    return daily ? '整天 · ' + this.dayCount + ' 天' : '此刻 · ' + this.momentCount + ' 条';
+  }
+
+  @Builder
+  scopeButton(daily: boolean) {
+    Button({ type: ButtonType.Normal }) {
+      Text((this.daily === daily ? '✓ ' : '') + this.scopeLabel(daily))
+        .fontSize(F.CAPTION).fontWeight(this.daily === daily ? FontWeight.Bold : FontWeight.Medium)
+        .fontColor(this.daily === daily ? resolveColors(this.darkMode).ACCENT_TEXT :
+          resolveColors(this.darkMode).TEXT_GRAY).textAlign(TextAlign.Center)
+    }
+    .layoutWeight(1).constraintSize({ minHeight: 44 }).padding(6).borderRadius(14)
+    .backgroundColor(this.daily === daily ? resolveColors(this.darkMode).SELECTED_BG : Color.Transparent)
+    .accessibilityText(this.scopeLabel(daily) + (this.daily === daily ? '，已选中' : '，未选中'))
+    .id(daily ? 'review-day' : 'review-moment')
+    .onClick(() => { this.showScope(daily); })
+  }
+
   @Builder
   statLine(title: string, value: string, icon: Resource, template: boolean) {
     Row({ space: 12 }) {
@@ -137,6 +173,11 @@ export struct StatsContent {
                 .width(48).height(48).accessibilityText('下个月').backgroundColor('transparent').onClick(() => { this.nextMonth(); })
             }
             .width('100%').margin({ bottom: S.SM })
+
+            Row({ space: 4 }) {
+              this.scopeButton(false)
+              this.scopeButton(true)
+            }.width('100%').margin({ bottom: S.SM })
 
             // 星期表头
             Row() {
@@ -177,7 +218,7 @@ export struct StatsContent {
             .rowsTemplate('1fr 1fr 1fr 1fr 1fr 1fr')
             .width('100%').height(300).margin({ top: S.XS })
 
-            Text(this.daySummary || (this.recordDays > 0 ? '+ 愉悦   ○ 平静   − 低落   ± 混合' : '这个月还没有记录'))
+            Text(this.daySummary || (this.recordDays > 0 ? '+ 愉悦   ○ 平静   − 低落   ± 混合' : (this.daily ? '本月还没记整天的心情' : '本月还没记此刻的情绪')))
               .fontSize(F.CAPTION).fontWeight(FontWeight.Medium).textAlign(TextAlign.Center)
               .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
               .width('100%').constraintSize({ minHeight: 44 })
@@ -190,11 +231,11 @@ export struct StatsContent {
                   Image(getMoodIconResource(row.score)).width(28).height(28)
                   Text(Mood.LABELS[row.score + 2]).layoutWeight(1).fontSize(F.BODY)
                     .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-                  Text(this.time(row.timestamp)).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+                  Text(row.daily ? '整天' : this.time(row.timestamp)).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
                   Image($r('app.media.ml_next')).width(16).height(16).invert(this.darkMode ? 1 : 0)
                 }.width('100%').constraintSize({ minHeight: 50 })
               }.padding(0).width('100%').backgroundColor(Color.Transparent)
-              .accessibilityText(this.time(row.timestamp) + '，' + Mood.LABELS[row.score + 2] + '，查看详情')
+              .accessibilityText((row.daily ? '整天' : this.time(row.timestamp)) + '，' + Mood.LABELS[row.score + 2] + '，查看详情')
               .onClick(() => {
                 this.getUIContext().getRouter().pushUrl({ url: 'pages/EntryDetail',
                   params: { fromTab: 3, recordId: row.id } });
@@ -208,13 +249,19 @@ export struct StatsContent {
         // ====== 2. 本月情绪概览 ======
         GlassCard() {
           Column() {
-            Text('本月情绪概览').fontSize(F.BODY).fontWeight(FontWeight.Bold)
+            Text(this.daily ? '本月 · 整天的心情' : '本月 · 此刻的情绪').fontSize(F.BODY).fontWeight(FontWeight.Bold)
               .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ bottom: S.MD })
 
             this.statLine('记录天数', this.recordDays + ' 天', $r('app.media.ml_calendar'), true)
             this.statLine('愉悦', this.happyPercent + '%', $r('app.media.ml_face_good'), false)
             this.statLine('平静', this.neutralPercent + '%', $r('app.media.ml_face_neutral'), false)
             this.statLine('低落', this.sadPercent + '%', $r('app.media.ml_face_bad'), false)
+            if (this.commonFeelings) {
+              Text('常见感受').width('100%').fontSize(F.CAPTION).margin({ top: S.SM })
+                .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+              Text(this.commonFeelings).width('100%').fontSize(F.BODY).margin({ top: S.XS })
+                .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+            }
           }
           .width('100%')
         }
@@ -223,7 +270,7 @@ export struct StatsContent {
         if (this.tagDistributions.length > 0) {
           GlassCard() {
             Column() {
-              Text('情绪场景分布').fontSize(F.BODY).fontWeight(FontWeight.Bold)
+              Text('常提到的事').fontSize(F.BODY).fontWeight(FontWeight.Bold)
                 .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ bottom: S.MD })
 
               ForEach(this.tagDistributions, (td: TagDistribution) => {

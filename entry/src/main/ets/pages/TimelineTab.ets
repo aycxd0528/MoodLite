@@ -6,7 +6,7 @@
 import { S, F, Mood } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
-import { MoodRecord, getMoodIconResource } from '../model/MoodRecord';
+import { MoodRecord, getMoodIconResource, feelingText } from '../model/MoodRecord';
 import DataManager from '../data/DataManager';
 
 interface DayGroup {
@@ -140,9 +140,13 @@ export struct TimelineTab {
                             Text('·')
                               .fontSize(14).fontColor(resolveColors(this.darkMode).TEXT_HINT)
                               .margin({ left: 4, right: 4 })
-                            Text(this.formatTime(r.timestamp))
+                            Text(r.daily ? '整天' : this.formatTime(r.timestamp))
                               .fontSize(14).fontWeight(400)
                               .fontColor(resolveColors(this.darkMode).TEXT_HINT)
+                          }
+                          if (r.feelings) {
+                            Text(feelingText(r)).fontSize(F.CAPTION)
+                              .fontColor(resolveColors(this.darkMode).TEXT_MAIN).margin({ top: 4 })
                           }
                           if (r.tags && r.tags.length > 0) {
                             Text(r.tags.join(' · '))
@@ -163,7 +167,8 @@ export struct TimelineTab {
                       .width('100%').alignItems(VerticalAlign.Top)
                       .padding({ left: 16, right: 16 })
                       .constraintSize({ minHeight: 48 }).focusable(true)
-                      .accessibilityText(this.formatTime(r.timestamp) + '，' + Mood.LABELS[r.score + 2] + '，查看详情')
+                      .accessibilityText((r.daily ? '整天' : this.formatTime(r.timestamp)) + '，' +
+                    Mood.LABELS[r.score + 2] + '，' + feelingText(r) + '，查看详情')
                       .onClick(() => {
                         this.getUIContext().getRouter().pushUrl({
                           url: 'pages/EntryDetail',

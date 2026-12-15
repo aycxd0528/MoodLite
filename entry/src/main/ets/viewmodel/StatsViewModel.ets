@@ -499,11 +499,12 @@ interface TagAcc {
   totalScore: number;
 }
 
-export function calcTagDistribution(records: MoodRecord[]): TagDistribution[] {
+export function calcTagDistribution(records: MoodRecord[], useFeelings: boolean = false): TagDistribution[] {
   const tagMap = new Map<string, TagAcc>();
   for (const r of records) {
-    if (!r.tags || r.tags.length === 0) continue;
-    for (const tag of r.tags) {
+    const words = useFeelings ? r.feelings : r.tags;
+    if (!words || words.length === 0) continue;
+    for (const tag of words) {
       const entry = tagMap.get(tag);
       if (entry) {
         entry.count++;

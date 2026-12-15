@@ -253,8 +253,8 @@ test('local calendar streaks do not cross gaps or break on daylight-saving bound
 // Execute the actual controller code. Strip ArkUI declarative rendering only;
 // this does not pretend to simulate a device, layout or accessibility services.
 function controller(f, name) {
-  const raw = readFileSync(resolve(root, 'pages/'+name+'.ets'),'utf8');
-  const classSource = raw.slice(0, raw.indexOf(name==='HomeTab'?'  @Builder':'  pageTransition()'))
+  const raw = readFileSync(resolve(root, 'pages/'+(name==='StatsContent'?'Stats':name)+'.ets'),'utf8');
+  const classSource = raw.slice(0, raw.indexOf(name==='AddEntry'?'  pageTransition()':'  @Builder'))
     .replace(/@(Prop|State|Entry|StorageLink|Watch|Component)(?:\('[^']*'\))?\s*/g,'')
     .replace(/(?:export )?struct /,'export class ') + '\n}';
   const js = ts.transpileModule(classSource, {
@@ -271,7 +271,7 @@ function controller(f, name) {
   };
   const exports={};
   runInNewContext(js,{
-    exports, setTimeout, clearTimeout, AppStorage:{setOrCreate(){}},
+    exports, setTimeout, clearTimeout, AppStorage:{setOrCreate(){}}, SliderChangeMode:{Begin:0,Moving:1,End:2,Click:3},
     require(id) {
       if (id.endsWith('/Haptics')) return {confirmWrite:()=>{history.vibration++;},confirmUndo:()=>{history.undoPulse++;}};
       if (id.endsWith('/SystemBarManager')) return {syncSystemBars(){}};
@@ -426,4 +426,165 @@ test('only visible dates are bound; monthly indexes follow edits, failed commits
   assert.equal(f.manager.todaySnapshot('2024-03-01').length,3);
   await f.manager.undoNew(row);
   assert.deepEqual(plain(f.manager.todaySnapshot('2024-03-01')),[second,corrected]);
+});
+
+test('V1 and earlier V2 rows stay moments, even with a tag named 整天; extended rows survive SQL reopen',async()=>{
+  const old={...sample('v1'),tags:['整天','开心']};
+  const raw=JSON.stringify([old]);
+  const f=fixture(raw);await f.manager.init({});
+  const m=f.load('model/MoodRecordPolicy');
+  const second=m.createMoodEntry(1,'旧版候选',[],new Date(2025,5,7,15).getTime());
+  assert.equal(await f.manager.saveRecord(second),true);
+  const daily={...sample('day'),daily:true,feelings:['庆幸','紧张']};
+  assert.equal(await f.manager.saveRecord(daily),true);
+  const g=fixture(raw,f.db);await g.manager.init({});
+  assert.deepEqual(plain(await g.manager.getRecordById('v1')),old);
+  assert.deepEqual(plain(await g.manager.getRecordById(second.id)),plain(second));
+  assert.deepEqual(plain(await g.manager.getRecordById('day')),daily);
+  assert.equal(f.store.get('records'),raw);
+  for (const bad of [{daily:'yes'},{feelings:[false]},{feelings:'紧张'},{feelings:['']},{feelings:['忙','忙']}]) {
+    assert.equal(await g.manager.saveRecord({...sample('corrupt'),...bad}),false);
+  }
+  assert.equal(await g.manager.getRecordById('corrupt'),null);
+});
+
+test('one whole-day reflection per local day, enforced in the write queue, not a tag or a quick undo',async()=>{
+  const f=fixture();await f.manager.init({});
+  const p=f.load('model/MoodRecordPolicy');
+  const one={...p.createMoodEntry(2,'',[]),daily:true};
+  const two={...one,id:'conflict',score:-1};
+  assert.deepEqual(await Promise.all([f.manager.saveRecord(one),f.manager.saveRecord(two)]),[true,false]);
+  assert.equal(await f.manager.undoNew(one),false);
+  const minute=p.createMoodEntry(0,'',[]);
+  assert.equal(await f.manager.saveRecord(minute),true);
+  assert.equal(await f.manager.saveRecord({...minute,daily:true}),false);
+  const extended={...minute,feelings:['安心']};
+  assert.equal(await f.manager.saveRecord(extended),true);
+  assert.equal(await f.manager.undoNew(minute),false);
+  assert.equal(await f.manager.undoNew(extended),false);
+  assert.equal(await f.manager.deleteRecord(one.id),true);
+  assert.equal(await f.manager.saveRecord(two),true);
+  assert.equal((await f.manager.getAllRecords()).length,2);
+});
+
+test('composer pins displayed local date over year end and preserves optional words and separate context on failure',async()=>{
+  const f=fixture();await f.manager.init({});
+  const {page,history}=controller(f,'AddEntry');
+  const pinned=new Date(2024,11,31,23,59,59).getTime();
+  page.startedAt=pinned;page.draftDate='2024-12-31';
+  page.selectScope(true);
+  assert.equal(page.daily,true);
+  page.slide(0,0);
+  assert.equal(page.hasSelection,false);
+  await page.save();assert.equal((await f.manager.getAllRecords()).length,0);
+  page.slide(0,2);
+  assert.equal(page.hasSelection,true);
+  page.toggleFeeling('放松');page.toggleFeeling('期待');page.toggleFeeling('紧张');page.toggleFeeling('紧张');
+  page.toggle('运动');page.customTag='球赛';
+  f.faults.write=true;await page.save();assert.equal(history.backs,0);assert.equal(history.vibration,0);
+  f.faults.write=false;await page.save();
+  const rows=await f.manager.getAllRecords();assert.equal(rows.length,1);
+  const day=rows[0];
+  assert.equal(day.timestamp,pinned);assert.equal(day.dateStr,'2024-12-31');assert.equal(day.daily,true);
+  assert.deepEqual(plain(day.feelings),['放松','期待']);assert.deepEqual(plain(day.tags),['运动','球赛']);
+  assert.equal(day.score,0);assert.equal(day.text,'');
+  assert.equal(f.manager.todaySnapshot('2025-01-01').length,0);
+  assert.equal(history.vibration,1);
+});
+
+test('daily → edit bridge → reopen retains type and instant; changing only a feeling is dirty and removable',async()=>{
+  const f=fixture();await f.manager.init({});
+  const data=f.load('model/MoodRecordPolicy');
+  const day={...data.createMoodEntry(2,'',['阅读']),daily:true,feelings:['期待']};
+  await f.manager.saveRecord(day);
+  const bridge=f.load('common/EditBridge');
+  bridge.setEditPayload({record:day});
+  day.feelings.push('后写入');
+  const {page}=controller(f,'AddEntry');
+  assert.equal(page.daily,true);assert.deepEqual(plain(page.feelings),['期待']);
+  page.selectScope(false);assert.equal(page.daily,true);
+  assert.equal(page.dirty(),false);page.toggleFeeling('期待');assert.equal(page.dirty(),true);
+  page.choose(-1);await page.save();
+  const g=fixture('[]',f.db);await g.manager.init({});
+  const fresh=await g.manager.getAllRecords();assert.equal(fresh.length,1);
+  assert.equal(fresh[0].id,day.id);assert.equal(fresh[0].daily,true);
+  assert.equal(fresh[0].timestamp,day.timestamp);assert.equal(fresh[0].feelings,undefined);
+  assert.deepEqual(plain(fresh[0].tags),['阅读']);
+  const editor=controller(g,'AddEntry');editor.page.txt='仍在写';
+  editor.page.selectScope(true);assert.equal(editor.page.daily,false);
+  assert.equal(editor.page.txt,'仍在写');assert.equal(editor.history.pushes[0].params.recordId,day.id);
+});
+
+test('review changes scope for rows, heatmap, percentages, words and contexts without double counting',async()=>{
+  const f=fixture();await f.manager.init({});
+  const p=f.load('model/MoodRecordPolicy');
+  const t=new Date(2026,11,15,12).getTime();
+  const minute={...p.createMoodEntry(-1,'',['考试'],t),feelings:['紧张']};
+  const day={...p.createMoodEntry(2,'',['散步'],t+200),daily:true,feelings:['期待','安心']};
+  await f.manager.saveRecord(minute);await f.manager.saveRecord(day);
+  const {page}=controller(f,'StatsContent');
+  page.year=2026;page.month=12;page.selectedDay='2026-12-15';page.showScope(false);
+  assert.equal(page.dayRows.length,1);assert.equal(page.dayRows[0].id,minute.id);
+  assert.equal(page.calendarCells.find(c=>c.dateStr===minute.dateStr).moodCode,1);
+  assert.equal(page.sadPercent,100);assert.equal(page.recordDays,1);
+  assert.equal(page.tagDistributions[0].tag,'考试');assert.match(page.commonFeelings,/紧张/);
+  page.showScope(true);
+  assert.equal(page.dayRows.length,1);assert.equal(page.dayRows[0].id,day.id);
+  assert.equal(page.calendarCells.find(c=>c.dateStr===day.dateStr).moodCode,3);
+  assert.equal(page.happyPercent,100);assert.equal(page.recordDays,1);
+  assert.equal(page.tagDistributions[0].tag,'散步');assert.match(page.commonFeelings,/期待/);
+  assert.doesNotMatch(page.commonFeelings,/紧张/);
+  page.nextMonth();assert.equal(page.recordDays,0);assert.equal(page.commonFeelings,'');assert.equal(page.dayRows.length,0);
+});
+
+test('widget shows latest type, does not disclose words or mix its ratios, clears stale day',()=>{
+  const f=fixture(), p=f.load('model/MoodRecordPolicy'), w=f.load('viewmodel/WidgetViewModel');
+  const time=new Date(2026,11,15,20).getTime();
+  const noon=p.createMoodEntry(-2,'不能外传',['考试'],time);
+  const day={...p.createMoodEntry(2,'不能外传',['家事'],time+50),daily:true,feelings:['期待']};
+  const view=w.buildWidgetSummary([noon,day],new Date(time+100),true);
+  assert.match(view.moodLabel,/整天/);
+  assert.equal(view.todayScore,2);assert.equal(view.happyPercent,100);assert.equal(view.streak,1);
+  assert.doesNotMatch(JSON.stringify(view),/外传|期待|考试|家事/);
+  const now=w.buildWidgetSummary([day,{...noon,timestamp:time+500}],new Date(time+600),true);
+  assert.equal(now.todayScore,-2);assert.equal(now.sadPercent,100);assert.doesNotMatch(now.moodLabel,/整天/);
+  assert.equal(w.snapshotForDay(view,new Date(2026,11,16)).moodLabel,'MoodLite');
+});
+
+test('a feeling-only annotation invalidates the quick undo receipt; it never replaces a whole-day reflection',async()=>{
+  const f=fixture();await f.manager.init({});
+  const p=f.load('model/MoodRecordPolicy');
+  const day={...p.createMoodEntry(1,'',[]),daily:true};
+  await f.manager.saveRecord(day);
+  const home=controller(f,'HomeTab').page;
+  try {
+    home.today=day.dateStr;
+    await home.record(-1);
+    const quick=home.receipt;
+    assert.ok(quick && !quick.daily);
+    await home.edit();
+    const editor=controller(f,'AddEntry').page;
+    editor.toggleFeeling('疲惫');await editor.save();
+    home.receipt=quick;home.onRecordsChange();
+    assert.equal(home.receipt,null);
+    assert.equal(await f.manager.undoNew(quick),false);
+    assert.deepEqual(plain((await f.manager.getRecordById(quick.id)).feelings),['疲惫']);
+    assert.equal((await f.manager.getRecordById(day.id)).score,1);
+    assert.equal(f.manager.todaySnapshot(day.dateStr).length,2);
+  } finally {home.aboutToDisappear();}
+});
+
+test('two day composers cannot overwrite each other; retrying the losing draft as a moment keeps text',async()=>{
+  const f=fixture();await f.manager.init({});
+  const a=controller(f,'AddEntry'),b=controller(f,'AddEntry');
+  for(const editor of [a,b]) editor.page.selectScope(true);
+  a.page.slide(2,3);b.page.slide(-1,1);b.page.txt='未丢失的草稿';
+  await a.page.save();await b.page.save();
+  assert.equal(b.history.backs,0); assert.equal(b.history.vibration,0);
+  assert.match(b.page.error,/已有记录/);assert.equal(b.page.txt,'未丢失的草稿');
+  b.page.selectScope(false);await b.page.save();
+  const all=await f.manager.getAllRecords();
+  assert.equal(all.length,2);
+  assert.equal(all.find(r=>r.daily).score,2);
+  assert.equal(all.find(r=>!r.daily).text,'未丢失的草稿');
 });

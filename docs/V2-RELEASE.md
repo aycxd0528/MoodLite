@@ -11,9 +11,15 @@
 - 华为[适配指南](https://developer.huawei.com/consumer/cn/doc/doccenter-release-notes/upgrade-adaptation/)明确 HarmonyOS 7.0 对应 26.0.0。[工程配置](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/ide-hvigor-build-profile-app/)使用字符串 `targetSdkVersion: "26.0.0"`，不是 7.0.0(26)。编译 SDK 跟随匹配的 DevEco 及命令行套件。保留 `compatibleSdkVersion: "6.0.1(21)"`，参见[低版本兼容](https://developer.huawei.com/consumer/cn/doc/harmonyos-releases/app-compatibility-upgrade/)。
 - 独立日志库 moodlite_journal.db 以单行保存一条心情。首次启动严格读取 moodlite_db / records；128 条分批写入，逐条比对，最后写入版本标记，任何异常回滚。旧数据保留，旧标记存在而新库缺失时停止写入，不会主动从过时备份复活已删除项。不得把降级到旧版当成无损回滚。
 - 列表在首次加载时仍驻留内存。每次变更只持久化单条，不卡在全量 JSON 或扩展进程。摘要在单独队列中合并发布；应用刚落盘便被系统杀掉时，卡片可能暂时延迟，重启会重新同步。
-- 宿主使用 TypeScript 转译纯逻辑，复用 entry/src/test 的断言，提取今日和编辑页控制器方法，模拟页面路由、偏好及系统接口；不渲染 ArkUI。原页面测试和新增 SQLite 适配器测试均不等于 ArkTS 编译验证。宿主 SQLite 与原生 RDB 的异常、文件系统、权限、事务调度并非相同。
+- 宿主使用 TypeScript 转译纯逻辑，复用 entry/src/test 的断言，提取今日、编辑页和回顾页控制器方法，模拟页面路由、偏好及系统接口；不渲染 ArkUI。原页面测试和新增 SQLite 适配器测试均不等于 ArkTS 编译验证。宿主 SQLite 与原生 RDB 的异常、文件系统、权限、事务调度并非相同。
+
+- 记录载荷增加可选 `daily: true` 与 `feelings`，旧行无需批量改写。没有前者即“此刻”。保留 `tags` 作为关联和自定义标签，写队列内拒绝同日第二份总结。不支持任意并行进程直接写入同一日志库；桌面卡片仍只读摘要。早期候选不识别这些字段，切勿用旧候选覆盖后继续写入。
 
 ## 必须通过：配套工具链 + 双系统实测
+
+- [ ] 同日分别记录“此刻 -1”和“整天 +2”，在回顾切换类型，校对日历、条数、比例、关联、常见感受、详情和卡片。重启后再编辑、删除整天总结，确认不影响瞬时记录和撤销。
+- [ ] 23:59 打开新建，隔日保存：核对显示的归属日期和记录时间。重新打开新建应出现新一天。连续尝试保存两份同日总结，第二次只能查看已有项或保留草稿，不能覆盖原内容。
+- [ ] 滑到五档、使用读屏和轻点表情三条路径；起始滑块不是默认平静。选中后可直接完成，改感受词、关联或笔记后返回均不能静默丢稿。灰度和减少动态效果保持可读。
 
 - [ ] 用 26.0.0 配套 SDK 完成依赖同步、API 变更分析、ArkTS 校验、单测、debug 及 release 构建。核对实际产物最低/目标 API、应用身份和权限。
 - [ ] API 21、鸿蒙 7 各一台干净测试设备或模拟器，首启欢迎、第二次冷启动直达今日。分别记录机型/系统版本/构建号/耗时，不能以源码审查勾选。

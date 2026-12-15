@@ -24,7 +24,24 @@ export interface MoodRecord {
   location: string;
   /** 标签列表，如 #工作 #社交 */
   tags: string[];
+  /** Omitted for quick entries and all pre-reflection journals. Never inferred from text. */
+  daily?: boolean;
+  /** Self-selected feeling words are distinct from contexts and custom tags. */
+  feelings?: string[];
 }
+
+export function recordsByKind(rows: MoodRecord[], daily: boolean): MoodRecord[] {
+  return rows.filter((row: MoodRecord) => (row.daily === true) === daily);
+}
+
+export function feelingText(row: MoodRecord): string {
+  return row.feelings ? row.feelings.join(' · ') : '';
+}
+
+export const FEELING_WORDS: string[] = [
+  '放松', '安心', '期待', '开心', '感动', '惊讶', '满足', '感激',
+  '疲惫', '紧张', '失落', '烦躁', '孤单', '委屈', '生气', '不安'
+];
 
 /**
  * 热力图单日聚合数据

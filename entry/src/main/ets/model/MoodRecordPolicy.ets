@@ -9,6 +9,8 @@ interface RawMoodRecord {
   images?: Object;
   location?: Object;
   tags?: Object;
+  daily?: Object;
+  feelings?: Object;
 }
 
 function isValidDateStr(dateStr: string): boolean {
@@ -54,7 +56,7 @@ export function normalizeMoodRecord(value: Object | null | undefined): MoodRecor
   const score: number | null = normalizedScore(raw.score);
   if (score === null) return null;
 
-  return {
+  const record: MoodRecord = {
     id: raw.id,
     timestamp: raw.timestamp,
     dateStr: raw.dateStr,
@@ -64,6 +66,10 @@ export function normalizeMoodRecord(value: Object | null | undefined): MoodRecor
     location: typeof raw.location === 'string' ? raw.location : '',
     tags: stringArray(raw.tags),
   };
+  if (raw.daily === true) record.daily = true;
+  const words = stringArray(raw.feelings);
+  if (words.length > 0) record.feelings = words;
+  return record;
 }
 
 export function parseMoodRecords(raw: string): MoodRecord[] {
@@ -91,7 +97,7 @@ export function buildEditedMoodRecord(
   const nextScore: number = Number.isFinite(score)
     ? Math.max(-2, Math.min(2, Math.round(score)))
     : original.score;
-  return {
+  const edited: MoodRecord = {
     id: original.id,
     timestamp: original.timestamp,
     dateStr: original.dateStr,
@@ -101,6 +107,9 @@ export function buildEditedMoodRecord(
     location: original.location,
     tags: [...tags],
   };
+  if (original.daily === true) edited.daily = true;
+  if (original.feelings) edited.feelings = [...original.feelings];
+  return edited;
 }
 
 /** A score is an explicit choice. A neutral score (0) is not the absence of input. */
@@ -153,6 +162,14 @@ export function checkedJournalRow(item: Object): MoodRecord {
   if (record === null || !Number.isSafeInteger(record.timestamp) ||
     !Number.isFinite(new Date(record.timestamp).getTime())) throw new Error('Invalid journal entry');
   const original: RawMoodRecord = item as RawMoodRecord;
+  if (original.daily !== undefined && original.daily !== true) throw new Error('Invalid journal kind');
+  if (original.feelings !== undefined) {
+    const words = record.feelings;
+    if (!words || JSON.stringify(original.feelings) !== JSON.stringify(words) ||
+      words.some((word: string) => !word.trim()) || new Set<string>(words).size !== words.length) {
+      throw new Error('Invalid feeling words');
+    }
+  }
   if ((original.text !== undefined && original.text !== record.text) ||
     (original.location !== undefined && original.location !== record.location) ||
     (original.tags !== undefined && JSON.stringify(original.tags) !== JSON.stringify(record.tags)) ||

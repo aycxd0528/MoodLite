@@ -50,6 +50,11 @@ test('navigation stays monochrome; colored moods remain distinguishable by shape
     const xml = read(assets+'/'+name+'.svg');
     assert.match(xml,/<svg[^>]+viewBox=/);
     assert.doesNotMatch(xml,/<(?:image|script|foreignObject|linearGradient|radialGradient)|href=/);
+    if(name.startsWith('ml_paper_')){
+      const allowed=new Set(['#C8ADE7','#F1B282','#C5D5AA','#83D6B2','#FFD05D','#929292','#181818','#FFFFFF']);
+      for(const color of xml.matchAll(/#[0-9a-f]{6}/ig)) assert.ok(allowed.has(color[0]),name+': untracked pigment');
+      continue;
+    }
     const face = name.startsWith('ml_face_');
     const strokes = face ? xml.replace(/<rect ([^>]*)fill="#[0-9A-F]{6}"/,'<rect $1') : xml;
     for(const color of strokes.matchAll(/#([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})\b/gi)) {
@@ -164,4 +169,33 @@ test('launcher bitmap and glyph sources stay small without a new runtime package
     readFileSync('AppScope/resources/base/media/app_icon.png').length;
   assert.ok(size < 150*1024, 'media source bytes: '+size);
   console.log('Media sources (entry base + AppScope icon): '+size+' bytes');
+});
+
+test('the reflection composer has six original cut-paper silhouettes, five snap points and an accessible tap alternative',()=>{
+  const composer=ui('pages/AddEntry'),home=ui('pages/HomeTab'),stats=ui('pages/Stats');
+  const symbols=new Set([...composer.matchAll(/app\.media\.(ml_paper_\w+)/g)].map(m=>m[1]));
+  assert.equal(symbols.size,6);
+  const silhouettes=new Set();
+  for(const name of symbols){
+    const vector=read(assets+'/'+name+'.svg');
+    assert.match(vector,/viewBox="0 0 172 104"/);
+    assert.ok(vector.length<2048);
+    const symbol=name.replace('ml_paper_','paper-');
+    const preview=read('docs/moodlite-v2-preview.svg');
+    const art=preview.split('<symbol id="'+symbol+'"')[1].split('</symbol>')[0];
+    assert.equal(art.slice(art.indexOf('>')+1).trim(),vector.slice(vector.indexOf('>')+1,vector.indexOf('</svg>')).trim());
+    silhouettes.add(vector.match(/<path d="([^"]+)"/)[1]);
+  }
+  assert.equal(silhouettes.size,6);
+  assert.match(composer,/Slider\(\{.*min: 0, max: 4, step: 1/);
+  assert.match(composer,/MoodStrip\(\{/);
+  assert.match(composer,/this\.reduceMotion \? 0 : 180/);
+  for(const id of ['scope-day','scope-now','expand-feelings','expand-contexts','valence-slider'])assert.ok(composer.includes(id));
+  assert.doesNotMatch(home,/scope-day|valence-slider/);
+  assert.match(home,/immediate: true/);
+  assert.match(stats,/review-moment/);
+  assert.match(stats,/review-day/);
+  assert.match(ui('pages/EntryDetail'),/feelingText\(this\.record\)/);
+  assert.match(ui('pages/TimelineTab'),/feelingText\(r\)/);
+  assert.match(ui('pages/HomeTab'),/row\.daily \? '整天'/);
 });

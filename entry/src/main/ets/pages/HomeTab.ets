@@ -1,7 +1,7 @@
 import { Mood, R, S, F } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { MoodStrip } from '../common/components/MoodStrip';
-import { MoodRecord, getMoodIconResource, formatDateStr } from '../model/MoodRecord';
+import { MoodRecord, getMoodIconResource, formatDateStr, feelingText } from '../model/MoodRecord';
 import { createMoodEntry, TapGuard } from '../model/MoodRecordPolicy';
 import { clearEditPayload, setEditPayload, signalRefresh } from '../common/EditBridge';
 import { confirmWrite, confirmUndo } from '../common/Haptics';
@@ -42,7 +42,7 @@ export struct HomeTab {
     this.count = rows.length;
     const receipt = this.receipt;
     if (receipt && !rows.some((r: MoodRecord) => r.id === receipt.id &&
-      r.score === receipt.score && r.text === '' && r.tags.length === 0)) this.dismiss();
+      r.score === receipt.score && !r.daily && !r.feelings && r.text === '' && r.tags.length === 0)) this.dismiss();
   }
 
   private dismiss(): void {
@@ -132,13 +132,13 @@ export struct HomeTab {
         Column({ space: 5 }) {
           Text(Mood.LABELS[row.score + 2]).fontWeight(FontWeight.Medium).fontSize(F.BODY)
             .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-          if (row.text.trim() || row.tags.length > 0) {
-            Text(row.text.trim() || row.tags.join(' · ')).fontSize(F.CAPTION).maxLines(2)
+          if (row.text.trim() || row.feelings || row.tags.length > 0) {
+            Text(row.text.trim() || feelingText(row) || row.tags.join(' · ')).fontSize(F.CAPTION).maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
           }
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
-        Text(this.time(row.timestamp)).fontSize(F.CAPTION)
+        Text(row.daily ? '整天' : this.time(row.timestamp)).fontSize(F.CAPTION)
           .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
         Text('›').fontSize(20).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
       }.width('100%').padding({ top: 15, bottom: 15 })
@@ -187,7 +187,7 @@ export struct HomeTab {
           Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).DELETE_TEXT)
         }
         Row() {
-          Text('今日片段').fontSize(20).fontWeight(FontWeight.Bold)
+          Text('今日记录').fontSize(20).fontWeight(FontWeight.Bold)
             .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
           Blank()
           Text(this.count > 3 ? '最近 3 条 · 共 ' + this.count + ' 条' : this.count + ' 条').fontSize(F.CAPTION)
