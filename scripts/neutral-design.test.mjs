@@ -11,7 +11,7 @@ const assets = 'entry/src/main/resources/base/media';
 const read = path => readFileSync(resolve(path),'utf8');
 const ui = name => read(src+'/'+name+'.ets');
 const pages = readdirSync(src+'/pages').filter(n=>n.endsWith('.ets')).map(n=>'pages/'+n.slice(0,-4));
-const modules = [...pages, 'common/components/MoodStrip','common/components/GlassCard','common/ThemeManager',
+const modules = [...pages, 'common/components/MoodStrip','common/components/GlassCard','common/components/ControlLens','common/ThemeManager',
   'common/styles','common/SystemBarManager','widget/pages/MoodWidgetCard','viewmodel/StatsViewModel','model/MoodRecord'];
 
 test('paper, ink, card, selection and control backgrounds stay neutral; only semantic inks can vary',()=>{
@@ -26,7 +26,7 @@ test('paper, ink, card, selection and control backgrounds stay neutral; only sem
     for(const m of code.matchAll(/\.backgroundColor\(((?:[^()]|\([^()]*\))*)\)/g)){
       if(!m[1].includes('td.avgScore')) assert.doesNotMatch(m[1],pigment,name+': background tint');
     }
-    if (/\.(?:linearGradient|radialGradient|sweepGradient)\(/.test(code)) invalid.push(name+':gradient');
+    if (name!=='common/components/ControlLens' && /\.(?:linearGradient|radialGradient|sweepGradient)\(/.test(code)) invalid.push(name+':gradient');
     const rgb=[...code.matchAll(/#(?:[a-f0-9]{2})?([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})\b/gi),
       ...code.matchAll(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/g)];
     for(const m of rgb) if(m[1]!==m[2] || m[2]!==m[3]) invalid.push(name+':'+m[0]);
@@ -50,11 +50,6 @@ test('navigation stays monochrome; colored moods remain distinguishable by shape
     const xml = read(assets+'/'+name+'.svg');
     assert.match(xml,/<svg[^>]+viewBox=/);
     assert.doesNotMatch(xml,/<(?:image|script|foreignObject|linearGradient|radialGradient)|href=/);
-    if(name.startsWith('ml_paper_')){
-      const allowed=new Set(['#C8ADE7','#F1B282','#C5D5AA','#83D6B2','#FFD05D','#929292','#181818','#FFFFFF']);
-      for(const color of xml.matchAll(/#[0-9a-f]{6}/ig)) assert.ok(allowed.has(color[0]),name+': untracked pigment');
-      continue;
-    }
     const face = name.startsWith('ml_face_');
     const strokes = face ? xml.replace(/<rect ([^>]*)fill="#[0-9A-F]{6}"/,'<rect $1') : xml;
     for(const color of strokes.matchAll(/#([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})\b/gi)) {
@@ -171,25 +166,21 @@ test('launcher bitmap and glyph sources stay small without a new runtime package
   console.log('Media sources (entry base + AppScope icon): '+size+' bytes');
 });
 
-test('the reflection composer has six original cut-paper silhouettes, five snap points and an accessible tap alternative',()=>{
-  const composer=ui('pages/AddEntry'),home=ui('pages/HomeTab'),stats=ui('pages/Stats');
-  const symbols=new Set([...composer.matchAll(/app\.media\.(ml_paper_\w+)/g)].map(m=>m[1]));
-  assert.equal(symbols.size,6);
-  const silhouettes=new Set();
-  for(const name of symbols){
-    const vector=read(assets+'/'+name+'.svg');
-    assert.match(vector,/viewBox="0 0 172 104"/);
-    assert.ok(vector.length<2048);
-    const symbol=name.replace('ml_paper_','paper-');
-    const preview=read('docs/moodlite-v2-preview.svg');
-    const art=preview.split('<symbol id="'+symbol+'"')[1].split('</symbol>')[0];
-    assert.equal(art.slice(art.indexOf('>')+1).trim(),vector.slice(vector.indexOf('>')+1,vector.indexOf('</svg>')).trim());
-    silhouettes.add(vector.match(/<path d="([^"]+)"/)[1]);
+test('the compact composer has no decorative artwork, orphan assets or corresponding animation',()=>{
+  const composer=ui('pages/AddEntry');
+  assert.doesNotMatch(composer,/paperMark|ml_paper_|\.scale\(|\.animation\(/);
+  assert.deepEqual(readdirSync(assets).filter(name=>name.startsWith('ml_paper_')),[]);
+  for(const path of ['README.md','docs/V2-RELEASE.md','docs/moodlite-v2-preview.svg']){
+    assert.doesNotMatch(read(path),/折纸|paper-(?:open|close|turn|rest|lift|sun)|ml_paper_/i);
   }
-  assert.equal(silhouettes.size,6);
+  assert.match(read('docs/moodlite-v2-preview.svg'),/想记下什么？（选填）/);
+});
+
+test('five snap points, both entry types and the accessible tap alternative remain available',()=>{
+  const composer=ui('pages/AddEntry'),home=ui('pages/HomeTab'),stats=ui('pages/Stats');
   assert.match(composer,/Slider\(\{.*min: 0, max: 4, step: 1/);
   assert.match(composer,/MoodStrip\(\{/);
-  assert.match(composer,/this\.reduceMotion \? 0 : 180/);
+  assert.match(composer,/confirmWrite\(\)/);
   for(const id of ['scope-day','scope-now','expand-feelings','expand-contexts','valence-slider'])assert.ok(composer.includes(id));
   assert.doesNotMatch(home,/scope-day|valence-slider/);
   assert.match(home,/immediate: true/);

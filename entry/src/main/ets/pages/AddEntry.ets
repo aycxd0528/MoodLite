@@ -1,3 +1,4 @@
+import { ControlLens } from '../common/components/ControlLens';
 import DataManager from '../data/DataManager';
 import { MoodStrip } from '../common/components/MoodStrip';
 import { R, S, F, Mood } from '../common/styles';
@@ -125,15 +126,6 @@ struct AddEntry {
     const index = this.feelings.indexOf(word);
     if (index < 0) this.feelings.push(word);
     else this.feelings.splice(index, 1);
-  }
-
-  private paperMark(): Resource {
-    if (!this.hasSelection) return $r('app.media.ml_paper_open');
-    if (this.score === -2) return $r('app.media.ml_paper_close');
-    if (this.score === -1) return $r('app.media.ml_paper_turn');
-    if (this.score === 0) return $r('app.media.ml_paper_rest');
-    if (this.score === 1) return $r('app.media.ml_paper_lift');
-    return $r('app.media.ml_paper_sun');
   }
 
   private choose(value: number): void {
@@ -370,30 +362,26 @@ struct AddEntry {
               .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
           }
 
-          Column({ space: 2 }) {
-            if (!this.isEdit) {
-              Image(this.paperMark()).objectFit(ImageFit.Contain).width(172).height(104)
-                .scale({ x: this.reduceMotion || !this.hasSelection ? 1 : 1 + this.score * 0.035,
-                  y: this.reduceMotion || !this.hasSelection ? 1 : 1 + this.score * 0.035 })
-                .animation({ duration: this.reduceMotion ? 0 : 180, curve: Curve.EaseOut })
-                .accessibilityLevel('no')
-              Text(this.hasSelection ? Mood.LABELS[this.score + 2] :
-                (this.daily ? '整体过得怎么样？' : '此刻感觉如何？'))
-                .fontSize(21).fontWeight(FontWeight.Bold).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-              Text('滑动或轻点表情').fontSize(F.SMALL).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
-              Slider({ value: this.hasSelection ? this.score + 2 : 2, min: 0, max: 4, step: 1 })
-                .width('88%').height(44).showSteps(true).showTips(false)
-                .trackColor(resolveColors(this.darkMode).BAR_TRACK)
-                .selectedColor(resolveColors(this.darkMode).ACCENT_TEXT)
-                .blockColor(resolveColors(this.darkMode).ACCENT_TEXT)
-                .id('valence-slider').enabled(!this.saving)
-                .accessibilityText('从很糟糕到很棒，共五档，' +
-                  (this.hasSelection ? Mood.LABELS[this.score + 2] : '尚未选择'))
-                .onChange((value: number, mode: SliderChangeMode) => { this.slide(value - 2, mode); })
-            }
-            MoodStrip({ active: this.score, busy: this.saving, onChoose: (score: number) => { this.choose(score); } })
-          }.width('100%').padding({ top: 10, bottom: 10, left: 10, right: 10 })
-          .backgroundColor(resolveColors(this.darkMode).CARD).borderRadius(R.CARD)
+          ControlLens() {
+            Column({ space: 2 }) {
+              if (!this.isEdit) {
+                Text(this.hasSelection ? Mood.LABELS[this.score + 2] :
+                  (this.daily ? '整体过得怎么样？' : '此刻感觉如何？'))
+                  .fontSize(21).fontWeight(FontWeight.Bold).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+                Text('滑动或轻点表情').fontSize(F.SMALL).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+                Slider({ value: this.hasSelection ? this.score + 2 : 2, min: 0, max: 4, step: 1 })
+                  .width('88%').height(44).showSteps(true).showTips(false)
+                  .trackColor(resolveColors(this.darkMode).BAR_TRACK)
+                  .selectedColor(resolveColors(this.darkMode).ACCENT_TEXT)
+                  .blockColor(resolveColors(this.darkMode).ACCENT_TEXT)
+                  .id('valence-slider').enabled(!this.saving)
+                  .accessibilityText('从很糟糕到很棒，共五档，' +
+                    (this.hasSelection ? Mood.LABELS[this.score + 2] : '尚未选择'))
+                  .onChange((value: number, mode: SliderChangeMode) => { this.slide(value - 2, mode); })
+              }
+              MoodStrip({ active: this.score, busy: this.saving, onChoose: (score: number) => { this.choose(score); } })
+            }.width('100%').padding({ top: 10, bottom: 10, left: 10, right: 10 })
+          }
 
           if (this.isEdit) { this.noteField() }
 

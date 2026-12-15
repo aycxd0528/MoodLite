@@ -1,47 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1320 1154" width="1320" height="1154" role="img" aria-label="轻心记 2.0 界面示意，非设备截图">
 <defs>
-<symbol id="paper-close" viewBox="0 0 172 104">
-  <path d="M29 50L60 18L82 35L108 14L141 52L110 89L73 80L55 90Z" fill="#C8ADE7"/>
-  <path d="M29 50L71 54L73 80L55 90Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M60 18L82 35L71 54L29 50ZM141 52L110 89L106 55Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M108 14L106 55L71 54L82 35Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M29 50L71 54L106 55L141 52M60 18L71 54L73 80M108 14L106 55L110 89" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</symbol>
-<symbol id="paper-turn" viewBox="0 0 172 104">
-  <path d="M17 33L70 47L98 16L154 49L118 84L74 74L42 87Z" fill="#F1B282"/>
-  <path d="M17 33L70 47L74 74L42 87Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M98 16L118 84L74 74Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M17 33L70 47L42 87ZM154 49L118 84L109 52Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M17 33L70 47L109 52L154 49M70 47L74 74M98 16L109 52L118 84" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</symbol>
-<symbol id="paper-rest" viewBox="0 0 172 104">
-  <path d="M12 55L62 24L112 24L160 55L124 81L49 81Z" fill="#C5D5AA"/>
-  <path d="M12 55L87 61L160 55L124 81L49 81Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M12 55L62 24L87 61ZM87 61L160 55L124 81Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M62 24L112 24L87 61Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M12 55L87 61L160 55M62 24L87 61L112 24" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</symbol>
-<symbol id="paper-lift" viewBox="0 0 172 104">
-  <path d="M8 26L61 36L84 53L114 24L162 11L130 67L86 92L41 70Z" fill="#83D6B2"/>
-  <path d="M8 26L84 53L86 92L41 70Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M41 70L84 53L86 92ZM114 24L162 11L84 53Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M84 53L162 11L130 67L86 92Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M8 26L84 53L162 11M41 70L84 53L130 67M84 53L86 92" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</symbol>
-<symbol id="paper-sun" viewBox="0 0 172 104">
-  <path d="M11 68L29 30L63 11L108 11L144 30L161 68L120 90L52 90Z" fill="#FFD05D"/>
-  <path d="M11 68L29 30L86 87L52 90ZM86 87L144 30L161 68L120 90Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M29 30L63 11L86 87ZM86 87L144 30L161 68Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M63 11L108 11L86 87Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M11 68L86 87L161 68M29 30L86 87L144 30M63 11L86 87L108 11" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</symbol>
-<symbol id="paper-open" viewBox="0 0 172 104">
-  <path d="M20 40 L79 18 Q85 16 91 18 L152 40 91 84 Q85 88 79 84 Z" fill="#929292"/>
-  <path d="M20 40L86 55L152 40L86 85Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M20 40L86 55L86 85Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M86 55L91 18L152 40Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M42 45L86 56L130 45M86 56V84" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</symbol>
+<linearGradient id="milk" x1="0" y1=".25" x2="1" y2=".75"><stop offset="0.00" stop-color="#FFFFFF"/><stop offset="0.12" stop-color="#F1F1F1"/><stop offset="0.28" stop-color="#FFFFFF"/><stop offset="0.44" stop-color="#F1F1F1"/><stop offset="1.00" stop-color="#FFFFFF"/></linearGradient>
+<linearGradient id="graphite" x1="0" y1=".25" x2="1" y2=".75"><stop offset="0.00" stop-color="#333333"/><stop offset="0.56" stop-color="#151515"/><stop offset="0.72" stop-color="#333333"/><stop offset="0.88" stop-color="#151515"/><stop offset="1.00" stop-color="#333333"/></linearGradient>
+<linearGradient id="light-rim" x1=".35" y1="0" x2=".65" y2="1"><stop offset=".05" stop-color="#FFFFFF"/><stop offset=".96" stop-color="#E0E0E0"/></linearGradient>
+<linearGradient id="dark-rim" x1=".35" y1="0" x2=".65" y2="1"><stop offset=".05" stop-color="#666666"/><stop offset=".96" stop-color="#282828"/></linearGradient>
+<filter id="glass-shadow" x="-25%" y="-65%" width="150%" height="250%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>
 <symbol id="face0" viewBox="0 0 40 40">
 <rect x="2" y="2" width="36" height="36" rx="15" fill="#C8ADE7" stroke="#181818" stroke-width="2.2"/>
   <path d="M10 14l5 2-5 2M30 14l-5 2 5 2M14 27Q20 19 26 27M10 22q-3 4 0 4 3 0 0-4Z" stroke="#181818" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -89,7 +52,8 @@
 <rect x="321" y="18.5" width="3" height="10.5" rx="1" fill="#151515" />
 <text x="24" y="80" text-anchor="start" font-size="14" fill="#00654C" font-weight="600">12月15日   星期二</text>
 <text x="24" y="122" text-anchor="start" font-size="30" fill="#151515" font-weight="700">此刻，心情如何？</text>
-<rect x="18" y="153" width="354" height="176" rx="24" fill="#FFFFFF" />
+<rect x="18" y="158" width="354" height="176" rx="22" fill="#000000" opacity=".09" filter="url(#glass-shadow)"/>
+<rect x="18" y="153" width="354" height="176" rx="22" fill="url(#milk)" stroke="url(#light-rim)" stroke-width="1.2"/>
 <use xlink:href="#face0" x="41" y="180" width="40" height="40"/>
 <text x="61" y="242" text-anchor="middle" font-size="13" fill="#151515" font-weight="500">很糟糕</text>
 <use xlink:href="#face1" x="108" y="180" width="40" height="40"/>
@@ -125,7 +89,8 @@
 <text x="88" y="618" text-anchor="start" font-size="14" fill="#606060" font-weight="500">散步 · 阳光</text>
 <text x="284" y="604" text-anchor="start" font-size="14" fill="#606060" font-weight="500">07:15</text>
 <text x="344" y="606" text-anchor="start" font-size="20" fill="#606060" font-weight="500">›</text>
-<rect x="12" y="694" width="366" height="68" rx="26" fill="#FFFFFF" stroke="#E2E2E2"/>
+<rect x="12" y="699" width="366" height="68" rx="27" fill="#000000" opacity=".09" filter="url(#glass-shadow)"/>
+<rect x="12" y="694" width="366" height="68" rx="27" fill="url(#milk)" stroke="url(#light-rim)" stroke-width="1.2"/>
 <rect x="21" y="701" width="64" height="54" rx="20" fill="#EAEAEA" />
 <g transform="translate(41 707)">
 <g fill="none" stroke="#181818" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
@@ -181,38 +146,38 @@
 <text x="213" y="190" font-size="16" fill="#F8F8F8" font-weight="700" text-anchor="start">整天的心情</text>
 <text x="213" y="212" font-size="13" fill="#B9B9B9" font-weight="500" text-anchor="start">12月15日</text>
 <text x="341" y="190" font-size="18" fill="#83DFBC" font-weight="700" text-anchor="start">✓</text>
-<rect x="18" y="245" width="354" height="324" rx="22" fill="#1D1D1D"/>
-<use xlink:href="#paper-lift" x="106" y="256" width="178" height="107"/>
-<text x="195" y="392" font-size="21" fill="#F8F8F8" font-weight="700" text-anchor="middle">不错</text>
-<text x="195" y="416" font-size="13" fill="#B9B9B9" font-weight="500" text-anchor="middle">滑动或轻点表情</text>
-<rect x="56" y="439" width="278" height="5" rx="2.5" fill="#383838"/>
-<rect x="56" y="439" width="208.5" height="5" rx="2.5" fill="#83DFBC"/>
-<circle cx="56" cy="441.5" r="2.5" fill="#1D1D1D"/>
-<use xlink:href="#face0" x="41" y="477" width="40" height="40"/>
-<text x="61" y="539" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">很糟糕</text>
-<circle cx="125.5" cy="441.5" r="2.5" fill="#1D1D1D"/>
-<use xlink:href="#face1" x="108" y="477" width="40" height="40"/>
-<text x="128" y="539" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">不太好</text>
-<circle cx="195" cy="441.5" r="2.5" fill="#1D1D1D"/>
-<use xlink:href="#face2" x="175" y="477" width="40" height="40"/>
-<text x="195" y="539" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">平静</text>
-<circle cx="264.5" cy="441.5" r="10" fill="#83DFBC"/>
-<rect x="232" y="465" width="60" height="88" rx="15" fill="#353535" stroke="#83DFBC" stroke-width="1.6"/>
-<use xlink:href="#face3" x="240.5" y="475.5" width="43" height="43"/>
-<text x="262" y="539" font-size="13" fill="#83DFBC" font-weight="700" text-anchor="middle">不错</text>
-<circle cx="334" cy="441.5" r="2.5" fill="#B9B9B9"/>
-<use xlink:href="#face4" x="309" y="477" width="40" height="40"/>
-<text x="329" y="539" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">很棒</text>
-<rect x="18" y="585" width="354" height="70" rx="22" fill="#1D1D1D"/>
-<text x="36" y="614" font-size="16" fill="#F8F8F8" font-weight="600" text-anchor="start">还有哪些感受？</text>
-<text x="36" y="639" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">安心 · 期待</text>
-<text x="325" y="626" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">选择</text>
-<rect x="18" y="671" width="354" height="70" rx="22" fill="#1D1D1D"/>
-<text x="36" y="700" font-size="16" fill="#F8F8F8" font-weight="600" text-anchor="start">和什么有关？</text>
-<text x="36" y="725" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">运动 · 散步</text>
-<text x="325" y="712" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">选择</text>
-<clipPath id="note-window"><rect x="18" y="757" width="354" height="15"/></clipPath>
-<g clip-path="url(#note-window)"><rect x="18" y="757" width="354" height="112" rx="22" fill="#1D1D1D"/></g>
+<rect x="18" y="250" width="354" height="216" rx="22" fill="#000000" opacity=".33" filter="url(#glass-shadow)"/>
+<rect x="18" y="245" width="354" height="216" rx="22" fill="url(#graphite)" stroke="url(#dark-rim)" stroke-width="1.2"/>
+<text x="195" y="284" font-size="21" fill="#F8F8F8" font-weight="700" text-anchor="middle">不错</text>
+<text x="195" y="308" font-size="13" fill="#B9B9B9" font-weight="500" text-anchor="middle">滑动或轻点表情</text>
+<rect x="56" y="331" width="278" height="5" rx="2.5" fill="#383838"/>
+<rect x="56" y="331" width="208.5" height="5" rx="2.5" fill="#83DFBC"/>
+<circle cx="56" cy="333.5" r="2.5" fill="#1D1D1D"/>
+<use xlink:href="#face0" x="41" y="369" width="40" height="40"/>
+<text x="61" y="431" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">很糟糕</text>
+<circle cx="125.5" cy="333.5" r="2.5" fill="#1D1D1D"/>
+<use xlink:href="#face1" x="108" y="369" width="40" height="40"/>
+<text x="128" y="431" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">不太好</text>
+<circle cx="195" cy="333.5" r="2.5" fill="#1D1D1D"/>
+<use xlink:href="#face2" x="175" y="369" width="40" height="40"/>
+<text x="195" y="431" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">平静</text>
+<circle cx="264.5" cy="333.5" r="10" fill="#83DFBC"/>
+<rect x="232" y="357" width="60" height="88" rx="15" fill="#353535" stroke="#83DFBC" stroke-width="1.6"/>
+<use xlink:href="#face3" x="240.5" y="367.5" width="43" height="43"/>
+<text x="262" y="431" font-size="13" fill="#83DFBC" font-weight="700" text-anchor="middle">不错</text>
+<circle cx="334" cy="333.5" r="2.5" fill="#B9B9B9"/>
+<use xlink:href="#face4" x="309" y="369" width="40" height="40"/>
+<text x="329" y="431" font-size="13" fill="#F8F8F8" font-weight="500" text-anchor="middle">很棒</text>
+<rect x="18" y="477" width="354" height="70" rx="22" fill="#1D1D1D"/>
+<text x="36" y="506" font-size="16" fill="#F8F8F8" font-weight="600" text-anchor="start">还有哪些感受？</text>
+<text x="36" y="531" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">安心 · 期待</text>
+<text x="325" y="518" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">选择</text>
+<rect x="18" y="563" width="354" height="70" rx="22" fill="#1D1D1D"/>
+<text x="36" y="592" font-size="16" fill="#F8F8F8" font-weight="600" text-anchor="start">和什么有关？</text>
+<text x="36" y="617" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">运动 · 散步</text>
+<text x="325" y="604" font-size="14" fill="#83DFBC" font-weight="500" text-anchor="start">选择</text>
+<rect x="18" y="649" width="354" height="112" rx="22" fill="#1D1D1D"/>
+<text x="36" y="689" font-size="17" fill="#B9B9B9" font-weight="500">想记下什么？（选填）</text>
 <rect x="132" y="784" width="126" height="4" rx="2" fill="#F8F8F8" />
 </g>
 <g transform="translate(886 128)">
@@ -318,7 +283,8 @@
 </g>
 </g>
 </g>
-<rect x="12" y="694" width="366" height="68" rx="26" fill="#FFFFFF" stroke="#E2E2E2"/>
+<rect x="12" y="699" width="366" height="68" rx="27" fill="#000000" opacity=".09" filter="url(#glass-shadow)"/>
+<rect x="12" y="694" width="366" height="68" rx="27" fill="url(#milk)" stroke="url(#light-rim)" stroke-width="1.2"/>
 <g transform="translate(41 707)">
 <g fill="none" stroke="#181818" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
 <path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5V15l-6 6H7.5A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3ZM15 21v-3.5a2.5 2.5 0 0 1 2.5-2.5H21M9 9v1m6-1v1M9 13q3 3 6 0"/>
@@ -365,18 +331,8 @@
 <text x="74" y="101" text-anchor="middle" font-size="16" fill="#FFFFFF" font-weight="700">平静</text>
 <text x="74" y="122" text-anchor="middle" font-size="12" fill="#BABABA" font-weight="500">连续 4 天</text>
 </g>
-<text x="601" y="985" font-size="21" fill="#151515" font-weight="700" text-anchor="start">五种折纸，五档感受</text>
-<text x="1271" y="984" font-size="15" fill="#606060" font-weight="500" text-anchor="end">轻点或滑动，不必填完每一项。</text>
-<use xlink:href="#paper-close" x="600" y="997" width="106" height="64"/>
-<text x="653" y="1080" font-size="14" fill="#151515" font-weight="600" text-anchor="middle">很糟糕</text>
-<use xlink:href="#paper-turn" x="740" y="997" width="106" height="64"/>
-<text x="793" y="1080" font-size="14" fill="#151515" font-weight="600" text-anchor="middle">不太好</text>
-<use xlink:href="#paper-rest" x="880" y="997" width="106" height="64"/>
-<text x="933" y="1080" font-size="14" fill="#151515" font-weight="600" text-anchor="middle">平静</text>
-<use xlink:href="#paper-lift" x="1020" y="997" width="106" height="64"/>
-<text x="1073" y="1080" font-size="14" fill="#151515" font-weight="600" text-anchor="middle">不错</text>
-<use xlink:href="#paper-sun" x="1160" y="997" width="106" height="64"/>
-<text x="1213" y="1080" font-size="14" fill="#151515" font-weight="600" text-anchor="middle">很棒</text>
-<text x="601" y="1115" font-size="14" fill="#606060" font-weight="500" text-anchor="start">基于项目资源的界面示意，样本为虚构数据，非设备截图。</text>
+<text x="590" y="1002" text-anchor="start" font-size="23" fill="#151515" font-weight="700">轻透的操作卡片</text>
+<text x="590" y="1044" text-anchor="start" font-size="17" fill="#151515" font-weight="500">轻触时高光靠近指尖。想用实底，可在设置打开「减少透明效果」。</text>
+<text x="590" y="1082" text-anchor="start" font-size="14" fill="#606060" font-weight="500">基于项目矢量图的静态材质示意，非真机截图。桌面小卡片保留实底。</text>
 </g>
 </svg>

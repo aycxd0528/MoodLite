@@ -1,3 +1,4 @@
+import { ControlLens } from '../common/components/ControlLens';
 import { Mood, R, S, F } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { MoodStrip } from '../common/components/MoodStrip';
@@ -156,32 +157,33 @@ export struct HomeTab {
             .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
         }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: 6, bottom: 6 })
 
-        Column({ space: 6 }) {
-          MoodStrip({ busy: this.busy, immediate: true, active: this.receipt ? this.receipt.score : 99,
-            onChoose: (score: number) => { this.record(score); } })
-          Divider().color(resolveColors(this.darkMode).DIVIDER).width('94%')
-          if (this.receipt) {
-            Row({ space: 4 }) {
-              Text('已记录 · ' + Mood.LABELS[this.receipt.score + 2]).layoutWeight(1).fontSize(14)
-                .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-              Button('撤销').constraintSize({ minHeight: 44 }).fontSize(14).padding({ left: 10, right: 10 }).id('undo')
-                .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
-                .onClick(() => { this.undo(); })
-              Button('补一句').constraintSize({ minHeight: 44 }).fontSize(14).padding({ left: 12, right: 12 }).id('annotate')
-                .backgroundColor(resolveColors(this.darkMode).SELECTED_BG)
-                .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
-                .onClick(() => { this.edit(); })
-            }.width('100%').padding({ left: 8, right: 4 })
-            .transition(this.reduceMotion ? TransitionEffect.IDENTITY :
-              TransitionEffect.translate({ y: 5 }).combine(TransitionEffect.OPACITY)
-                .animation({ duration: 150, curve: Curve.EaseOut }))
-          } else {
-            Text(this.busy ? '正在保存…' : (this.undone ? '已撤销' : '点一下就记下，不必写字')).fontSize(14)
-              .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
-              .constraintSize({ minHeight: 44 })
-          }
-        }.width('100%').padding({ left: 10, right: 10, top: 14, bottom: 10 })
-        .backgroundColor(resolveColors(this.darkMode).CARD).borderRadius(R.CARD)
+        ControlLens() {
+          Column({ space: 6 }) {
+            MoodStrip({ busy: this.busy, immediate: true, active: this.receipt ? this.receipt.score : 99,
+              onChoose: (score: number) => { this.record(score); } })
+            Divider().color(resolveColors(this.darkMode).DIVIDER).width('94%')
+            if (this.receipt) {
+              Row({ space: 4 }) {
+                Text('已记录 · ' + Mood.LABELS[this.receipt.score + 2]).layoutWeight(1).fontSize(14)
+                  .fontColor(resolveColors(this.darkMode).TEXT_MAIN)
+                Button('撤销').constraintSize({ minHeight: 44 }).fontSize(14).padding({ left: 10, right: 10 }).id('undo')
+                  .backgroundColor(Color.Transparent).fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+                  .onClick(() => { this.undo(); })
+                Button('补一句').constraintSize({ minHeight: 44 }).fontSize(14).padding({ left: 12, right: 12 }).id('annotate')
+                  .backgroundColor(resolveColors(this.darkMode).SELECTED_BG)
+                  .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
+                  .onClick(() => { this.edit(); })
+              }.width('100%').padding({ left: 8, right: 4 })
+              .transition(this.reduceMotion ? TransitionEffect.IDENTITY :
+                TransitionEffect.translate({ y: 5 }).combine(TransitionEffect.OPACITY)
+                  .animation({ duration: 150, curve: Curve.EaseOut }))
+            } else {
+              Text(this.busy ? '正在保存…' : (this.undone ? '已撤销' : '点一下就记下，不必写字')).fontSize(14)
+                .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
+                .constraintSize({ minHeight: 44 })
+            }
+          }.width('100%').padding({ left: 10, right: 10, top: 14, bottom: 10 })
+        }
 
         if (this.error) {
           Text(this.error).fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode).DELETE_TEXT)

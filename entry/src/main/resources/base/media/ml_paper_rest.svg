@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="172" height="104" viewBox="0 0 172 104">
-  <path d="M12 55L62 24L112 24L160 55L124 81L49 81Z" fill="#C5D5AA"/>
-  <path d="M12 55L87 61L160 55L124 81L49 81Z" fill="#181818" fill-opacity="0.14"/>
-  <path d="M12 55L62 24L87 61ZM87 61L160 55L124 81Z" fill="#181818" fill-opacity="0.16"/>
-  <path d="M62 24L112 24L87 61Z" fill="#FFFFFF" fill-opacity="0.32"/>
-  <path d="M12 55L87 61L160 55M62 24L87 61L112 24" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-</svg>

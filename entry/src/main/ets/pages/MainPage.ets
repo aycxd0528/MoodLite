@@ -1,3 +1,4 @@
+import { ControlLens } from '../common/components/ControlLens';
 import DataManager from '../data/DataManager';
 import { S, F, L } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
@@ -148,22 +149,22 @@ struct MainPage {
       })
 
       // In normal layout flow: the last row is never hidden under a floating control.
-      Row({ space: 4 }) {
-        this.destination(0, '今日', $r('app.media.ml_today'))
-        this.destination(1, '记录', $r('app.media.ml_journal'))
-        Button({ type: ButtonType.Circle }) {
-          Image($r('app.media.ml_plus')).width(26).height(26).invert(this.darkMode ? 0 : 1)
-        }.width(48).height(48).padding(0).margin({ left: 4, right: 4 })
-        .enabled(!this.opening).backgroundColor(resolveColors(this.darkMode).ACTION_BG)
-        .id('write-entry').accessibilityText('写一条带文字或标签的心情')
-        .onClick(() => { this.openEditor(); })
-        this.destination(3, '回顾', $r('app.media.ml_insights'))
-        this.destination(4, '设置', $r('app.media.ml_settings'))
-      }
-      .width('94%').constraintSize({ maxWidth: 540, minHeight: L.TAB_BAR_H })
-      .padding(7).margin({ top: 6, bottom: 10 }).borderRadius(27)
-      .backgroundColor(resolveColors(this.darkMode).CARD)
-      .border({ width: 0.5, color: resolveColors(this.darkMode).DIVIDER })
+      Column() {
+        ControlLens({ dock: true }) {
+          Row({ space: 4 }) {
+            this.destination(0, '今日', $r('app.media.ml_today'))
+            this.destination(1, '记录', $r('app.media.ml_journal'))
+            Button({ type: ButtonType.Circle }) {
+              Image($r('app.media.ml_plus')).width(26).height(26).invert(this.darkMode ? 0 : 1)
+            }.width(48).height(48).padding(0).margin({ left: 4, right: 4 })
+            .enabled(!this.opening).backgroundColor(resolveColors(this.darkMode).ACTION_BG)
+            .id('write-entry').accessibilityText('写一条带文字或标签的心情')
+            .onClick(() => { this.openEditor(); })
+            this.destination(3, '回顾', $r('app.media.ml_insights'))
+            this.destination(4, '设置', $r('app.media.ml_settings'))
+          }.width('100%').constraintSize({ minHeight: L.TAB_BAR_H }).padding(7)
+        }
+      }.width('94%').constraintSize({ maxWidth: 540 }).margin({ top: 6, bottom: 10 })
     }
     .width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
   }

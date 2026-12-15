@@ -22,6 +22,7 @@ import {
 PersistentStorage.persistProp('darkMode', false);
 PersistentStorage.persistProp('hapticsEnabled', true);
 PersistentStorage.persistProp('reduceMotion', false);
+PersistentStorage.persistProp('reduceTransparency', false);
 
 type LoadStatus = 'LOADING' | 'EMPTY' | 'SUCCESS';
 

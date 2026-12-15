@@ -5,6 +5,7 @@ import { resolveColors } from '../common/ThemeManager';
 @Component
 export struct Profile {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceTransparency') reduceTransparency: boolean = false;
   @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @StorageLink('hapticsEnabled') hapticsEnabled: boolean = true;
 
@@ -30,12 +31,19 @@ export struct Profile {
     })
   }
 
+  private switchOn(kind: string): boolean {
+    if (kind === 'dark') return this.darkMode;
+    if (kind === 'motion') return this.reduceMotion;
+    if (kind === 'transparency') return this.reduceTransparency;
+    return this.hapticsEnabled;
+  }
+
   @Builder
   switchRow(title: string, resource: Resource, kind: string) {
     Row({ space: S.SM }) {
       this.icon(resource)
       Text(title).layoutWeight(1).fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-      Toggle({ type: ToggleType.Switch, isOn: kind === 'dark' ? this.darkMode : (kind === 'motion' ? this.reduceMotion : this.hapticsEnabled) })
+      Toggle({ type: ToggleType.Switch, isOn: this.switchOn(kind) })
         .selectedColor(resolveColors(this.darkMode).ACTION_BG)
         .switchPointColor(resolveColors(this.darkMode).BTN_TEXT)
         .accessibilityText(title)
@@ -45,6 +53,8 @@ export struct Profile {
             DataManager.refreshWidgets();
           } else if (kind === 'motion') {
             this.reduceMotion = value;
+          } else if (kind === 'transparency') {
+            this.reduceTransparency = value;
           } else {
             this.hapticsEnabled = value;
           }
@@ -63,6 +73,8 @@ export struct Profile {
           this.switchRow('记录与撤销时轻振', $r('app.media.ml_touch'), 'touch')
           Divider().color(resolveColors(this.darkMode).DIVIDER)
           this.switchRow('减少动态效果', $r('app.media.ml_motion'), 'motion')
+          Divider().color(resolveColors(this.darkMode).DIVIDER)
+          this.switchRow('减少透明效果', $r('app.media.ml_lens'), 'transparency')
         }.width('100%').padding({ left: 16, right: 16, top: 2, bottom: 2 })
         .borderRadius(R.CARD).backgroundColor(resolveColors(this.darkMode).CARD)
 
