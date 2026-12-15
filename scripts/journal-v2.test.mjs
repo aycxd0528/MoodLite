@@ -15,7 +15,7 @@ const sample = (id, t = 100, score = 2) => ({
   id, timestamp: t, dateStr: '2024-02-29', score, text: 'old note',
   images: ['local'], tags: ['工作'], location: 'legacy'
 });
-const xml = (value) => JSON.parse(JSON.stringify(value));
+const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function fixture(initial = '[]', db = new DatabaseSync(':memory:')) {
   const store = new Map([['records',initial]]);
@@ -41,6 +41,7 @@ function fixture(initial = '[]', db = new DatabaseSync(':memory:')) {
         goToNextRow() { return ++pos < rows.length; },
         getColumnIndex(key) { return cols.indexOf(key); },
         getString(i) { return rows[pos][cols[i]]; },
+        rowCount: rows.length,
         close() {}
       };
     },
@@ -59,7 +60,7 @@ function fixture(initial = '[]', db = new DatabaseSync(':memory:')) {
   const prefs = {
     get: async (key, d) => store.has(key) ? store.get(key) : d,
     put: async (key, value) => { store.set(key,value); },
-    flush: async () => {}
+    flush: async () => { if (faults.flush) throw Error("flush"); }
   };
   const widgets = {
     async updateWidgets(ctx, records) {
@@ -121,12 +122,12 @@ test('legacy copy is exact, idempotent, sorted and does not resurrect deleted re
   const raw = JSON.stringify([sample('a'),sample('b',200)]);
   const f = fixture(raw);
   await Promise.all([f.manager.init({}),f.manager.init({})]);
-  assert.deepEqual(xml(await f.manager.getAllRecords()), [sample('b',200),sample('a')]);
+  assert.deepEqual(plain(await f.manager.getAllRecords()), [sample('b',200),sample('a')]);
   assert.equal(await f.manager.deleteRecord('b'), true);
   assert.equal(f.store.get('records'),raw);
   const second = fixture(raw, f.db);
   await second.manager.init({});
-  assert.deepEqual(xml(await second.manager.getAllRecords()),[sample('a')]);
+  assert.deepEqual(plain(await second.manager.getAllRecords()),[sample('a')]);
 });
 
 test('bad root, corrupt item and duplicate ID stop migration; original remains untouched', async () => {
@@ -162,10 +163,10 @@ test('a failed write never updates cache or claims success; edits keep the same 
   const edited = f.load('model/MoodRecordPolicy').buildEditedMoodRecord(fresh,1,'补记',['休息']);
   assert.equal(await f.manager.saveRecord(edited),true);
   assert.equal(await f.manager.undoNew(fresh),false);
-  assert.deepEqual(xml(await f.manager.getAllRecords()),[{...fresh, text:'补记',score:1,tags:['休息']}]);
+  assert.deepEqual(plain(await f.manager.getAllRecords()),[{...fresh, text:'补记',score:1,tags:['休息']}]);
   const restarted=fixture('[]',f.db);
   await restarted.manager.init({});
-  assert.deepEqual(xml(await restarted.manager.getAllRecords()),[edited]);
+  assert.deepEqual(plain(await restarted.manager.getAllRecords()),plain([edited]));
 });
 
 test('slow or failed card updates never block commits or revert a newer revision', {timeout: 3500}, async () => {
@@ -179,10 +180,10 @@ test('slow or failed card updates never block commits or revert a newer revision
   f.faults.slow=false;
   f.release();
   await new Promise(r=>setTimeout(r,50));
-  assert.deepEqual(xml(f.snapshots.at(-1)),['b']);
+  assert.deepEqual(plain(f.snapshots.at(-1)),['b']);
   f.faults.widget=true;
   assert.equal(await f.manager.saveRecord(sample('c',300)),true);
-  assert.deepEqual(xml((await f.manager.getAllRecords()).map(r=>r.id)),['c','b']);
+  assert.deepEqual(plain((await f.manager.getAllRecords()).map(r=>r.id)),['c','b']);
 });
 
 test('widget rejects yesterday as today and uses the supplied local date for streaks', () => {
@@ -247,4 +248,142 @@ test('local calendar streaks do not cross gaps or break on daylight-saving bound
   assert.equal(calcStreak(records,new Date(2024,2,11)).currentStreak,3);
   assert.equal(calcStreak(records,new Date(2024,2,12)).currentStreak,3);
   assert.equal(calcStreak(records,new Date(2024,2,13)).currentStreak,0);
+});
+
+// Execute the actual controller code. Strip ArkUI declarative rendering only;
+// this does not pretend to simulate a device, layout or accessibility services.
+function controller(f, name) {
+  const raw = readFileSync(resolve(root, 'pages/'+name+'.ets'),'utf8');
+  const classSource = raw.slice(0, raw.indexOf(name==='HomeTab'?'  @Builder':'  pageTransition()'))
+    .replace(/@(Prop|State|Entry|StorageLink|Watch|Component)(?:\('[^']*'\))?\s*/g,'')
+    .replace(/(?:export )?struct /,'export class ') + '\n}';
+  const js = ts.transpileModule(classSource, {
+    compilerOptions: {module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}
+  }).outputText;
+  const history = { backs:0, pushes:[], discard:false, vibration:0 };
+  const mock = {
+    getRouter:()=>({
+      getParams:()=>({fromTab:0}),
+      pushUrl:async options=>{if(f.faults.push) throw Error('router'); history.pushes.push(options);},
+      back:()=>{history.backs++;}
+    }),
+    getHostContext:()=>({}),getPromptAction:()=>({showDialog:async()=>({index:history.discard?1:0})})
+  };
+  const exports={};
+  runInNewContext(js,{
+    exports, setTimeout, clearTimeout, AppStorage:{setOrCreate(){}},
+    require(id) {
+      if (id.endsWith('/Haptics')) return {confirmWrite:()=>{history.vibration++;}};
+      if (id.endsWith('/SystemBarManager')) return {syncSystemBars(){}};
+      if (id.endsWith('/ThemeManager')) return {resolveColors:()=>({})};
+      return f.load(id.slice(3));
+    }
+  });
+  const page = new exports[name]();
+  page.getUIContext = () => mock;
+  page.aboutToAppear();
+  return {page,history};
+}
+
+test('actual home controller: double-tap commits once, failed edit navigation clears transfer, undo is durable', async () => {
+  const f=fixture();
+  await f.manager.init({});
+  const {page,history}=controller(f,'HomeTab');
+  try {
+    f.faults.write=true;
+    await page.record(2);
+    assert.equal(page.receipt,null);
+    assert.equal(history.vibration,0);
+    f.faults.write=false;
+    await Promise.all([page.record(0),page.record(-1)]);
+    assert.equal(page.receipt.score,0);
+    assert.equal(history.vibration,1);
+    assert.equal((await f.manager.getAllRecords()).length,1);
+    f.faults.push=true;
+    await page.edit();
+    assert.equal(f.load('common/EditBridge').getEditPayload(),null);
+    await page.undo();
+    assert.equal(page.receipt,null);
+    assert.equal((await f.manager.getAllRecords()).length,0);
+  } finally { page.aboutToDisappear(); }
+});
+
+test('home → annotate → retry a disk error → save preserves identity and timestamp without a second row',async()=>{
+  const f=fixture();
+  await f.manager.init({});
+  const home=controller(f,'HomeTab');
+  try {
+    await home.page.record(-1);
+    const original=home.page.receipt;
+    await home.page.edit();
+    assert.equal(home.history.pushes[0].url,'pages/AddEntry');
+    const {page,history}=controller(f,'AddEntry');
+    assert.equal(page.hasSelection,true);
+    assert.equal(page.score,-1);
+    page.txt='风很轻';
+    page.customTag='散步';
+    f.faults.write=true;
+    await page.save();
+    assert.equal(page.saving,false);
+    assert.equal(history.backs,0);
+    assert.equal(page.txt,'风很轻');
+    assert.ok(page.error.length>0);
+    f.faults.write=false;
+    await Promise.all([page.save(),page.save()]);
+    assert.equal(history.backs,1);
+    assert.equal(history.vibration,1);
+    const rows=await f.manager.getAllRecords();
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].id,original.id);
+    assert.equal(rows[0].timestamp,original.timestamp);
+    assert.equal(rows[0].text,'风很轻');
+    assert.deepEqual(plain(rows[0].tags),['散步']);
+    assert.equal(await f.manager.undoNew(original),false);
+    page.aboutToDisappear();
+  } finally {home.page.aboutToDisappear();}
+});
+
+test('entry controller: no implicit neutral; dirty back keeps or discards; explicit neutral needs no text',async()=>{
+  const f=fixture();
+  await f.manager.init({});
+  const {page,history}=controller(f,'AddEntry');
+  await page.save();
+  assert.equal((await f.manager.getAllRecords()).length,0);
+  assert.equal(page.onBackPress(),false);
+  page.txt='草稿';
+  assert.equal(page.onBackPress(),true);
+  await new Promise(setImmediate);
+  assert.equal(history.backs,0);
+  assert.equal(page.txt,'草稿');
+  history.discard=true;
+  assert.equal(page.onBackPress(),true);
+  await new Promise(setImmediate);
+  assert.equal(history.backs,1);
+  const fresh=controller(f,'AddEntry');
+  fresh.page.choose(0);
+  await fresh.page.save();
+  assert.equal(fresh.history.backs,1);
+  const rows=await f.manager.getAllRecords();
+  assert.equal(rows[0].score,0);
+  assert.equal(rows[0].text,'');
+});
+
+test('partial preferences write cannot bypass the migration guard on retry', async()=>{
+  const f=fixture(JSON.stringify([sample('old')]));
+  f.faults.flush=true;
+  await assert.rejects(f.manager.init({}));
+  await assert.rejects(f.manager.init({}));
+  assert.equal(f.manager.isReady(),false);
+  f.faults.flush=false;
+  await f.manager.init({});
+  assert.deepEqual(plain(await f.manager.getAllRecords()),[sample('old')]);
+});
+
+test('a corrupt V2 row fails closed, never becomes a silent partial record', async()=>{
+  const f=fixture(JSON.stringify([sample('old')]));
+  await f.manager.init({});
+  f.db.prepare('UPDATE journal SET payload=? WHERE id=?').run(JSON.stringify({...sample('old'),tags:[42]}),'old');
+  const bad=fixture('[]',f.db);
+  await assert.rejects(bad.manager.init({}));
+  assert.equal(bad.manager.isReady(),false);
 });
