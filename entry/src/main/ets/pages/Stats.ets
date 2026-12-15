@@ -21,6 +21,7 @@ const MONTH_NAMES: string[] = ['1月','2月','3月','4月','5月','6月','7月',
 @Component
 export struct StatsContent {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @Prop @Watch('onRecordsChange') revision: number = -1;
   @State selectedDay: string = '';
   @State daySummary: string = '';
@@ -264,6 +265,6 @@ export struct StatsContent {
       }
       .padding({ left: 16, right: 16, top: S.XS })
     }
-    .width('100%').layoutWeight(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring).align(Alignment.TopStart)
+    .width('100%').layoutWeight(1).scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring).align(Alignment.TopStart)
   }
 }

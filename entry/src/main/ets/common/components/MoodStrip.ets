@@ -6,11 +6,19 @@ import { getMoodIconResource } from '../../model/MoodRecord';
 @Component
 export struct MoodStrip {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
+  @State pressed: number = 99;
   @Prop active: number = 99;
   @Prop busy: boolean = false;
   @Prop immediate: boolean = false;
   onChoose: (score: number) => void = () => {};
   private readonly scores: number[] = [-2, -1, 0, 1, 2];
+
+  private scaleFor(score: number): number {
+    if (this.reduceMotion) return 1;
+    if (this.pressed === score) return 0.91;
+    return this.active === score ? 1.08 : 1;
+  }
 
   build() {
     Row({ space: 2 }) {
@@ -19,8 +27,8 @@ export struct MoodStrip {
           Column({ space: 7 }) {
             Image(getMoodIconResource(score))
               .width(40).height(40).objectFit(ImageFit.Contain)
-              .scale({ x: this.active === score ? 1.08 : 1, y: this.active === score ? 1.08 : 1 })
-              .animation({ duration: 170, curve: Curve.EaseOut })
+              .scale({ x: this.scaleFor(score), y: this.scaleFor(score) })
+              .animation({ duration: this.reduceMotion ? 0 : (this.pressed === score ? 75 : 175), curve: Curve.EaseOut })
             Text(Mood.LABELS[score + 2])
               .fontSize(13).fontWeight(this.active === score ? FontWeight.Bold : FontWeight.Medium)
               .fontColor(this.active === score ? resolveColors(this.darkMode).ACCENT_TEXT
@@ -36,6 +44,10 @@ export struct MoodStrip {
         .id((this.immediate ? 'quick-' : 'choose-') + String(score + 2))
         .accessibilityText((this.immediate ? '立即记录，' : '选择，') + Mood.LABELS[score + 2] +
           (this.active === score ? '，已选中' : ''))
+        .onTouch((event: TouchEvent) => {
+          if (event.type === TouchType.Down && !this.busy) this.pressed = score;
+          if (event.type === TouchType.Up || event.type === TouchType.Cancel) this.pressed = 99;
+        })
         .onClick(() => { if (!this.busy) this.onChoose(score); })
       }, (score: number) => score.toString())
     }.width('100%').alignItems(VerticalAlign.Top)

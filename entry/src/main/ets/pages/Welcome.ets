@@ -7,6 +7,7 @@ import { syncSystemBars } from '../common/SystemBarManager';
 @Component
 struct Welcome {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State starting: boolean = false;
 
   aboutToAppear(): void {
@@ -41,6 +42,6 @@ struct Welcome {
           .enabled(!this.starting).onClick(() => { this.start(); })
       }.width('100%').constraintSize({ maxWidth: 460 }).padding({ left: 30, right: 30, top: 52, bottom: 44 })
     }.width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
-    .scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
+    .scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
   }
 }

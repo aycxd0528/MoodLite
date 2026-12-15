@@ -13,6 +13,7 @@ import { syncSystemBars } from '../common/SystemBarManager';
 @CustomDialog
 struct DeleteConfirmDialog {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   controller: CustomDialogController = new CustomDialogController({ builder: '' });
   onConfirm: () => Promise<boolean> = async () => false;
   @State confirming: boolean = false;
@@ -55,6 +56,7 @@ struct DeleteConfirmDialog {
 @Component
 struct EntryDetail {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State recordId: string = '';
   @State record: MoodRecord | null = null;
   private fromTab: number = 1;
@@ -140,9 +142,9 @@ struct EntryDetail {
   }
 
   pageTransition() {
-    PageTransitionEnter({ duration: 220, curve: Curve.EaseOut })
+    PageTransitionEnter({ duration: this.reduceMotion ? 0 : 220, curve: Curve.EaseOut })
       .opacity(0.6)
-    PageTransitionExit({ duration: 220, curve: Curve.EaseIn })
+    PageTransitionExit({ duration: this.reduceMotion ? 0 : 220, curve: Curve.EaseIn })
       .opacity(0)
   }
 
@@ -238,7 +240,7 @@ struct EntryDetail {
           }
           .padding({ left: S.LG, right: S.LG, top: S.XS })
         }
-        .layoutWeight(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
+        .layoutWeight(1).scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
       }
     }
     .width('100%').height('100%')

@@ -168,21 +168,21 @@ test('every entry page synchronizes immersive system-bar content with the active
   );
 });
 
-test('full-screen page transitions never run shorter than 200 ms', () => {
+test('standard page transitions are at least 200 ms; reduced motion disables movement', () => {
   const pages = [
     'entry/src/main/ets/pages/AddEntry.ets',
     'entry/src/main/ets/pages/EntryDetail.ets',
     'entry/src/main/ets/pages/MainPage.ets',
   ];
   for (const path of pages) {
-    const durations = [...source(path).matchAll(/PageTransition(?:Enter|Exit)\(\{\s*duration:\s*(\d+)/g)]
+    const durations = [...source(path).matchAll(/PageTransition(?:Enter|Exit)\(\{\s*duration:\s*this\.reduceMotion \? 0 : (\d+)/g)]
       .map((match) => Number(match[1]));
-    assert.ok(durations.length > 0, `${path} has no explicit page transition duration`);
+    assert.equal(durations.length, 2, `${path} has no explicit page transition duration`);
     assert.ok(durations.every((duration) => duration >= 200), `${path} contains a transition below 200 ms`);
   }
 });
 
-test('every scrollable first-release screen exposes spring boundary feedback', () => {
+test('all scrollable screens disable spring feedback for reduced motion', () => {
   const scrollableScreens = [
     'entry/src/main/ets/pages/AboutPage.ets',
     'entry/src/main/ets/pages/AddEntry.ets',
@@ -194,6 +194,6 @@ test('every scrollable first-release screen exposes spring boundary feedback', (
     'entry/src/main/ets/pages/TimelineTab.ets',
   ];
   for (const path of scrollableScreens) {
-    assert.match(source(path), /\.edgeEffect\(EdgeEffect\.Spring\)/, `${path} lacks spring edge feedback`);
+    assert.match(source(path), /\.edgeEffect\(this\.reduceMotion \? EdgeEffect\.None : EdgeEffect\.Spring\)/, `${path} lacks spring edge feedback`);
   }
 });

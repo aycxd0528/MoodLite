@@ -25,6 +25,7 @@ const PRIVACY_ITEMS: PrivacyItem[] = [
 @Component
 struct DataPrivacyPage {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
 
   aboutToAppear(): void {
     syncSystemBars(this.getUIContext().getHostContext(), this.darkMode);
@@ -110,7 +111,7 @@ struct DataPrivacyPage {
           }
           .padding({ left: S.LG, right: S.LG })
         }
-        .layoutWeight(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
+        .layoutWeight(1).scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
       }
       .width('100%').height('100%')
     }

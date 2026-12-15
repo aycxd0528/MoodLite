@@ -5,6 +5,7 @@ import { resolveColors } from '../common/ThemeManager';
 @Component
 export struct Profile {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @StorageLink('hapticsEnabled') hapticsEnabled: boolean = true;
 
   @Builder
@@ -30,18 +31,20 @@ export struct Profile {
   }
 
   @Builder
-  switchRow(title: string, resource: Resource, isAppearance: boolean) {
+  switchRow(title: string, resource: Resource, kind: string) {
     Row({ space: S.SM }) {
       this.icon(resource)
       Text(title).layoutWeight(1).fontSize(F.BODY).fontColor(resolveColors(this.darkMode).TEXT_MAIN)
-      Toggle({ type: ToggleType.Switch, isOn: isAppearance ? this.darkMode : this.hapticsEnabled })
+      Toggle({ type: ToggleType.Switch, isOn: kind === 'dark' ? this.darkMode : (kind === 'motion' ? this.reduceMotion : this.hapticsEnabled) })
         .selectedColor(resolveColors(this.darkMode).ACTION_BG)
         .switchPointColor(resolveColors(this.darkMode).BTN_TEXT)
         .accessibilityText(title)
         .onChange((value: boolean) => {
-          if (isAppearance) {
+          if (kind === 'dark') {
             this.darkMode = value;
             DataManager.refreshWidgets();
+          } else if (kind === 'motion') {
+            this.reduceMotion = value;
           } else {
             this.hapticsEnabled = value;
           }
@@ -55,9 +58,11 @@ export struct Profile {
         Text('设置').fontSize(F.TITLE).fontWeight(FontWeight.Bold)
           .fontColor(resolveColors(this.darkMode).TEXT_MAIN).padding({ left: 4, bottom: 6 })
         Column() {
-          this.switchRow('深色模式', $r('app.media.ml_moon'), true)
+          this.switchRow('深色模式', $r('app.media.ml_moon'), 'dark')
           Divider().color(resolveColors(this.darkMode).DIVIDER)
-          this.switchRow('记录成功时轻振', $r('app.media.ml_touch'), false)
+          this.switchRow('记录与撤销时轻振', $r('app.media.ml_touch'), 'touch')
+          Divider().color(resolveColors(this.darkMode).DIVIDER)
+          this.switchRow('减少动态效果', $r('app.media.ml_motion'), 'motion')
         }.width('100%').padding({ left: 16, right: 16, top: 2, bottom: 2 })
         .borderRadius(R.CARD).backgroundColor(resolveColors(this.darkMode).CARD)
 
@@ -71,6 +76,6 @@ export struct Profile {
           .fontColor(resolveColors(this.darkMode).TEXT_GRAY).padding({ left: 6, right: 6 })
       }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
       .padding({ top: S.HEADER_TOP, bottom: S.BOTTOM_BREATH, left: 18, right: 18 })
-    }.width('100%').height('100%').edgeEffect(EdgeEffect.Spring).scrollBar(BarState.Off)
+    }.width('100%').height('100%').edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring).scrollBar(BarState.Off)
   }
 }

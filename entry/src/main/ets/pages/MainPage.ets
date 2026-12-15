@@ -17,6 +17,7 @@ const ROUTES: number[] = [0, 1, 3, 4];
 struct MainPage {
   @State tab: number = 0;
   @StorageLink('darkMode') @Watch('syncWindow') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State revision: number = -1;
   @State opening: boolean = false;
   @State today: string = formatDateStr(new Date());
@@ -24,9 +25,9 @@ struct MainPage {
   private refreshHandler: RefreshHandler = async (): Promise<void> => this.reload();
 
   pageTransition() {
-    PageTransitionEnter({ duration: 220, curve: Curve.EaseOut })
+    PageTransitionEnter({ duration: this.reduceMotion ? 0 : 220, curve: Curve.EaseOut })
       .opacity(0.6)
-    PageTransitionExit({ duration: 220, curve: Curve.EaseIn })
+    PageTransitionExit({ duration: this.reduceMotion ? 0 : 220, curve: Curve.EaseIn })
       .opacity(0)
   }
 
@@ -141,7 +142,7 @@ struct MainPage {
         }.tabBar('回顾')
         TabContent() { Profile() }.tabBar('设置')
       }
-      .layoutWeight(1).width('100%').barHeight(0).scrollable(false).animationDuration(200)
+      .layoutWeight(1).width('100%').barHeight(0).scrollable(false).animationDuration(this.reduceMotion ? 0 : 200)
       .onChange((index: number) => {
         if (index >= 0 && index < ROUTES.length) this.tab = ROUTES[index];
       })

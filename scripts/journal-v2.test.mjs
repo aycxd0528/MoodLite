@@ -260,7 +260,7 @@ function controller(f, name) {
   const js = ts.transpileModule(classSource, {
     compilerOptions: {module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}
   }).outputText;
-  const history = { backs:0, pushes:[], discard:false, vibration:0 };
+  const history = { backs:0, pushes:[], discard:false, vibration:0, undoPulse:0 };
   const mock = {
     getRouter:()=>({
       getParams:()=>({fromTab:0}), getLength:()=>2,
@@ -273,7 +273,7 @@ function controller(f, name) {
   runInNewContext(js,{
     exports, setTimeout, clearTimeout, AppStorage:{setOrCreate(){}},
     require(id) {
-      if (id.endsWith('/Haptics')) return {confirmWrite:()=>{history.vibration++;}};
+      if (id.endsWith('/Haptics')) return {confirmWrite:()=>{history.vibration++;},confirmUndo:()=>{history.undoPulse++;}};
       if (id.endsWith('/SystemBarManager')) return {syncSystemBars(){}};
       if (id.endsWith('/ThemeManager')) return {resolveColors:()=>({})};
       return f.load(id.slice(3));
@@ -302,7 +302,13 @@ test('actual home controller: double-tap commits once, failed edit navigation cl
     f.faults.push=true;
     await page.edit();
     assert.equal(f.load('common/EditBridge').getEditPayload(),null);
+    f.faults.write=true;
     await page.undo();
+    assert.equal(history.undoPulse,0);
+    assert.equal(page.receipt.score,0);
+    f.faults.write=false;
+    await page.undo();
+    assert.equal(history.undoPulse,1);
     assert.equal(page.receipt,null);
     assert.equal((await f.manager.getAllRecords()).length,0);
   } finally { page.aboutToDisappear(); }

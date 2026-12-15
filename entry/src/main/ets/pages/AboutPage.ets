@@ -11,6 +11,7 @@ import { syncSystemBars } from '../common/SystemBarManager';
 @Component
 struct AboutPage {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
 
   aboutToAppear(): void {
     syncSystemBars(this.getUIContext().getHostContext(), this.darkMode);
@@ -76,7 +77,7 @@ struct AboutPage {
           }
           .padding({ left: S.LG, right: S.LG })
         }
-        .layoutWeight(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
+        .layoutWeight(1).scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
       }
       .width('100%').height('100%')
     }

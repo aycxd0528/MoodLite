@@ -19,6 +19,7 @@ export struct TimelineTab {
   @Prop @Watch('onGroupsChange') revision: number = -1;
   @State generation: number = 0;
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State currentYear: number = new Date().getFullYear();
   @State currentMonth: number = new Date().getMonth() + 1;
   @State dayGroups: DayGroup[] = [];
@@ -186,7 +187,7 @@ export struct TimelineTab {
           }
           .width('100%').layoutWeight(1)
           .padding({ left: 16, right: 16 })
-          .edgeEffect(EdgeEffect.Spring)
+          .edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
         }
       }
       .width('100%').height('100%')

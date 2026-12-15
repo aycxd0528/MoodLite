@@ -12,6 +12,7 @@ import { getEditPayload, signalRefresh } from '../common/EditBridge';
 @Component
 struct AddEntry {
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State score: number = 99;
   @State hasSelection: boolean = false;
   @State txt: string = '';
@@ -137,8 +138,10 @@ struct AddEntry {
   }
 
   pageTransition() {
-    PageTransitionEnter({ duration: 230, curve: Curve.EaseOut }).opacity(0.65)
-    PageTransitionExit({ duration: 210, curve: Curve.EaseIn }).opacity(0.2)
+    PageTransitionEnter({ duration: this.reduceMotion ? 0 : 230, curve: Curve.EaseOut })
+      .translate({ y: this.reduceMotion ? 0 : 20 }).opacity(this.reduceMotion ? 1 : 0.72)
+    PageTransitionExit({ duration: this.reduceMotion ? 0 : 210, curve: Curve.EaseIn })
+      .translate({ y: this.reduceMotion ? 0 : 12 }).opacity(this.reduceMotion ? 1 : 0.42)
   }
 
   @Builder
@@ -215,7 +218,7 @@ struct AddEntry {
           }.width('100%')
         }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
         .padding({ top: 12, left: 18, right: 18, bottom: 44 })
-      }.width('100%').layoutWeight(1).scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
+      }.width('100%').layoutWeight(1).scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
     }.width('100%').height('100%').backgroundColor(resolveColors(this.darkMode).BG)
   }
 }

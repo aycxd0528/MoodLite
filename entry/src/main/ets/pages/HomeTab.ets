@@ -4,7 +4,7 @@ import { MoodStrip } from '../common/components/MoodStrip';
 import { MoodRecord, getMoodIconResource, formatDateStr } from '../model/MoodRecord';
 import { createMoodEntry, TapGuard } from '../model/MoodRecordPolicy';
 import { clearEditPayload, setEditPayload, signalRefresh } from '../common/EditBridge';
-import { confirmWrite } from '../common/Haptics';
+import { confirmWrite, confirmUndo } from '../common/Haptics';
 import DataManager from '../data/DataManager';
 
 @Component
@@ -12,11 +12,13 @@ export struct HomeTab {
   @Prop @Watch('onRecordsChange') revision: number = -1;
   @Prop @Watch('onRecordsChange') today: string = '';
   @StorageLink('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State recent: MoodRecord[] = [];
   @State count: number = 0;
   @State generation: number = 0;
   @State receipt: MoodRecord | null = null;
   @State busy: boolean = false;
+  @State undone: boolean = false;
   @State error: string = '';
   private guard: TapGuard = new TapGuard();
   private active: boolean = false;
@@ -47,12 +49,14 @@ export struct HomeTab {
     if (this.expire !== -1) clearTimeout(this.expire);
     this.expire = -1;
     this.receipt = null;
+    this.undone = false;
   }
 
   private async record(score: number): Promise<void> {
     const row = createMoodEntry(score, '', []);
     if (!row || this.busy || !this.guard.begin(Date.now())) return;
     this.busy = true;
+    this.undone = false;
     this.error = '';
     const saved = await DataManager.saveRecord(row);
     this.guard.end(saved, Date.now());
@@ -79,7 +83,10 @@ export struct HomeTab {
     this.busy = false;
     if (removed) {
       this.dismiss();
+      this.undone = true;
       this.error = '';
+      confirmUndo();
+      this.expire = setTimeout(() => { this.dismiss(); }, 1900);
     } else {
       this.error = '未能撤销，请在记录中核对';
     }
@@ -165,8 +172,11 @@ export struct HomeTab {
                 .fontColor(resolveColors(this.darkMode).ACCENT_TEXT)
                 .onClick(() => { this.edit(); })
             }.width('100%').padding({ left: 8, right: 4 })
+            .transition(this.reduceMotion ? TransitionEffect.IDENTITY :
+              TransitionEffect.translate({ y: 5 }).combine(TransitionEffect.OPACITY)
+                .animation({ duration: 150, curve: Curve.EaseOut }))
           } else {
-            Text(this.busy ? '正在保存…' : '点一下就记下，不必写字').fontSize(14)
+            Text(this.busy ? '正在保存…' : (this.undone ? '已撤销' : '点一下就记下，不必写字')).fontSize(14)
               .fontColor(resolveColors(this.darkMode).TEXT_GRAY)
               .constraintSize({ minHeight: 44 })
           }
@@ -205,6 +215,6 @@ export struct HomeTab {
         }
       }.width('100%').constraintSize({ maxWidth: 640 }).alignItems(HorizontalAlign.Start)
       .padding({ top: S.HEADER_TOP, bottom: S.BOTTOM_BREATH, left: 18, right: 18 })
-    }.width('100%').height('100%').scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
+    }.width('100%').height('100%').scrollBar(BarState.Off).edgeEffect(this.reduceMotion ? EdgeEffect.None : EdgeEffect.Spring)
   }
 }

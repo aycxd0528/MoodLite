@@ -21,6 +21,7 @@ import {
 // 全局持久化状态初始化（应在应用入口最早执行）
 PersistentStorage.persistProp('darkMode', false);
 PersistentStorage.persistProp('hapticsEnabled', true);
+PersistentStorage.persistProp('reduceMotion', false);
 
 type LoadStatus = 'LOADING' | 'EMPTY' | 'SUCCESS';
 
@@ -28,6 +29,7 @@ type LoadStatus = 'LOADING' | 'EMPTY' | 'SUCCESS';
 @Component
 struct Index {
   @StorageProp('darkMode') darkMode: boolean = false;
+  @StorageLink('reduceMotion') reduceMotion: boolean = false;
   @State status: LoadStatus = 'LOADING';
   @State statusMsg: string = '正在读取本机记录…';
   private timeoutId: number = -1;
