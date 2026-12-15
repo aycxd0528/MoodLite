@@ -10,7 +10,7 @@ import test from 'node:test';
 // replaced. DevEco's bundled compiler avoids adding a product dependency.
 const require = createRequire(import.meta.url);
 const studio = process.env.DEVECO_STUDIO_HOME || '/Applications/DevEco-Studio.app/Contents';
-const ts = require(resolve(studio, 'tools/hvigor/hvigor/node_modules/typescript'));
+const ts = require(process.env.MOODLITE_TYPESCRIPT || resolve(studio, 'tools/hvigor/hvigor/node_modules/typescript'));
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 function createFormFixture(initialSnapshot = null) {
@@ -169,11 +169,12 @@ function createDataManagerFixture() {
     const context = {
       module,
       exports: module.exports,
-      console,
+      console, setTimeout, clearTimeout,
       require: (specifier) => {
         if (specifier === '@ohos.data.preferences') {
           return { default: { getPreferences: async () => preferences } };
         }
+        if (specifier.endsWith('/JournalStore')) return { JournalStore: class { async open() { return []; } } };
         if (specifier.endsWith('/WidgetSyncManager')) {
           return {
             default: {
@@ -196,7 +197,9 @@ function createDataManagerFixture() {
 }
 
 test('adding a card publishes the latest cross-process snapshot to the system ID', async () => {
+  const now = new Date();
   const fixture = createFormFixture({
+    dayKey: [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-'),
     monthDays: [0, 0, 0], recordDays: 1, happyPercent: 100, sadPercent: 0,
     moodLabel: '愉悦', streak: 1, todayScore: 2, darkMode: 0,
   });
@@ -239,7 +242,7 @@ test('saving a second mood writes a shared snapshot and immediately updates regi
   assert.equal(fixture.updates[0].data.todayScore, 2);
 });
 
-test('initialization waits for the initial widget snapshot before accepting writes', async () => {
+test('initialization no longer waits for the initial widget snapshot', async () => {
   const fixture = createDataManagerFixture();
   let initialized = false;
   const initPromise = fixture.dataManager.init({ filesDir: '/test/app/files' }).then(() => {
@@ -248,7 +251,7 @@ test('initialization waits for the initial widget snapshot before accepting writ
 
   await fixture.snapshotStarted;
   await new Promise(setImmediate);
-  assert.equal(initialized, false);
+  assert.equal(initialized, true);
 
   fixture.finishSnapshot();
   await initPromise;

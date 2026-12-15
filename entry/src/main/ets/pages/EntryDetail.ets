@@ -3,10 +3,10 @@
  */
 
 import DataManager from '../data/DataManager';
-import { Shadow, R, S, F } from '../common/styles';
+import { Mood, R, S, F } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
-import { MoodRecord, getMoodIconResource, getMoodLabel } from '../model/MoodRecord';
+import { MoodRecord, getMoodIconResource } from '../model/MoodRecord';
 import { clearEditPayload, setEditPayload } from '../common/EditBridge';
 import { syncSystemBars } from '../common/SystemBarManager';
 
@@ -59,6 +59,7 @@ struct EntryDetail {
   @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State recordId: string = '';
   @State record: MoodRecord | null = null;
+  private fromTab: number = 1;
   @State notFound: boolean = false;
   @State deleting: boolean = false;
   deleteDialog: CustomDialogController | null = null;
@@ -75,6 +76,7 @@ struct EntryDetail {
     const p = this.getUIContext().getRouter().getParams() as Record<string, Object>;
     if (p && typeof p['recordId'] === 'string') {
       this.recordId = p['recordId'] as string;
+      this.fromTab = p['fromTab'] === 0 ? 0 : 1;
       this.loadRecord();
     }
   }
@@ -95,7 +97,7 @@ struct EntryDetail {
     });
     this.getUIContext().getRouter().replaceUrl({
       url: 'pages/AddEntry',
-      params: { fromTab: 1 },
+      params: { fromTab: this.fromTab },
     }).catch((err: Error) => {
       clearEditPayload(pending);
       console.error('[MoodLite] edit route failed: ' + JSON.stringify(err));
@@ -116,7 +118,7 @@ struct EntryDetail {
         this.getUIContext().getPromptAction().showToast({ message: '删除失败，请重试', duration: 2000 });
         return false;
       }
-      AppStorage.setOrCreate('moodlite_tab', 1);
+      AppStorage.setOrCreate('moodlite_tab', this.fromTab);
       this.getUIContext().getRouter().back();
       return true;
     } catch (err) {
@@ -134,7 +136,9 @@ struct EntryDetail {
 
   formatDate(dateStr: string): string {
     const parts = dateStr.split('-');
-    return parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日';
+    const date = new Date(this.record ? this.record.timestamp : Date.now());
+    return parts[0] + '年' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日   ' +
+      String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
   }
 
   pageTransition() {
@@ -152,7 +156,7 @@ struct EntryDetail {
           .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
 
         Row() {
-          Image($r('app.media.ic_back')).width(24).height(24).objectFit(ImageFit.Contain)
+          Image($r('app.media.ic_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
             .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
             .onClick(() => { this.getUIContext().getRouter().back(); })
           Blank()
@@ -162,7 +166,7 @@ struct EntryDetail {
           }
           .padding({ left: 16, right: 16, top: 8, bottom: 8 })
           .backgroundColor(resolveColors(this.darkMode, this.currentTheme).ACTION_BG).borderRadius(R.FULL)
-          .shadow(Shadow.CARD)
+          .constraintSize({ minHeight: 44 }).focusable(true).accessibilityText('编辑记录')
           .onClick(() => { this.onEdit(); })
         }
         .width('100%')
@@ -185,7 +189,7 @@ struct EntryDetail {
                   .width(80).height(80).objectFit(ImageFit.Contain)
                   .margin({ bottom: 12 })
 
-                Text(getMoodLabel(this.record.score))
+                Text(Mood.LABELS[this.record.score + 2])
                   .fontSize(22).fontWeight(FontWeight.Bold)
                   .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
 
@@ -195,24 +199,24 @@ struct EntryDetail {
                   .margin({ top: 4, bottom: 20 })
 
                 if (this.record.tags && this.record.tags.length > 0) {
-                  Row() {
+                  Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Center }) {
                     ForEach(this.record.tags, (t: string) => {
                       Text(t)
                         .fontSize(F.CAPTION).padding({ left: 10, right: 10, top: 3, bottom: 3 })
                         .borderRadius(R.FULL)
                         .fontColor(resolveColors(this.darkMode, this.currentTheme).ACCENT_TEXT)
                         .backgroundColor(resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT)
-                        .margin({ right: 6 })
+                        .margin({ right: 6, bottom: 6 })
                     }, (t: string) => t)
                   }
                   .margin({ bottom: 16 })
                 }
 
-                Text(this.record.text || '没有记录文字')
-                  .fontSize(F.BODY)
-                  .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-                  .lineHeight(26).textAlign(TextAlign.Center)
-                  .width('100%')
+                if (this.record.text.trim().length > 0) {
+                  Text(this.record.text).fontSize(17)
+                    .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+                    .lineHeight(28).textAlign(TextAlign.Start).width('100%')
+                }
               }
               .width('100%').alignItems(HorizontalAlign.Center).padding(20)
             }

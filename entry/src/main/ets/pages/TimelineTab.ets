@@ -3,12 +3,11 @@
  * 月份导航 + 按日合并卡片 + 时间线竖线 + 精确设计规格
  */
 
-import { S, F } from '../common/styles';
+import { S, F, Mood } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
-import { MoodRecord, getMoodIconResource, getMoodLabel } from '../model/MoodRecord';
-import { MonthGroup } from '../viewmodel/LazyDataSource';
-import { heatmapColor, computeMoodCode as calcMoodCode } from '../viewmodel/StatsViewModel';
+import { MoodRecord, getMoodIconResource } from '../model/MoodRecord';
+import { recordsForMonth, heatmapColor, computeMoodCode as calcMoodCode } from '../viewmodel/StatsViewModel';
 
 interface DayGroup {
   dateStr: string;
@@ -18,23 +17,20 @@ interface DayGroup {
 
 @Component
 export struct TimelineTab {
-  @Prop @Watch('onGroupsChange') groupedRecords: MonthGroup[] = [];
-  @Prop totalRecords: number = 0;
-  @Prop fromTab: number = 1;
+  @Prop @Watch('onGroupsChange') records: MoodRecord[] = [];
+  @State generation: number = 0;
   @StorageLink('darkMode') darkMode: boolean = false;
   @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State currentYear: number = new Date().getFullYear();
   @State currentMonth: number = new Date().getMonth() + 1;
   @State dayGroups: DayGroup[] = [];
-  onDelete: (id: string) => void = () => {};
 
   aboutToAppear(): void { this.refreshDays(); }
   onGroupsChange(): void { this.refreshDays(); }
 
   refreshDays(): void {
-    const monthKey = this.currentYear + '年' + this.currentMonth + '月';
-    const group = this.groupedRecords.find(g => g.monthTitle === monthKey);
-    this.dayGroups = group ? this.buildDayGroups(group.records) : [];
+    this.generation++;
+    this.dayGroups = this.buildDayGroups(recordsForMonth(this.records, this.currentYear, this.currentMonth));
   }
 
   prevMonth(): void {
@@ -104,22 +100,22 @@ export struct TimelineTab {
       Column() {
         // 标题
         Row() {
-          Text('记录时间线').fontSize(F.TITLE).fontWeight(FontWeight.Bold)
+          Text('记录').fontSize(F.TITLE).fontWeight(FontWeight.Bold)
             .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
         }
         .width('100%').padding({ top: S.HEADER_TOP, bottom: S.SM, left: S.LG, right: S.LG })
 
         // 月份导航
         Column() {
-          GlassCard() {
+          GlassCard({ cardPadding: 6 }) {
             Row() {
-              Button() { Text('〈').fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN) }
-                .width(32).height(32).backgroundColor('transparent').onClick(() => { this.prevMonth(); })
+              Button() { Text('‹').fontSize(25).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN) }
+                .width(48).height(48).accessibilityText('上个月').backgroundColor('transparent').onClick(() => { this.prevMonth(); })
               Text(this.getMonthLabel()).fontSize(F.BODY).fontWeight(FontWeight.Medium)
                 .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
                 .layoutWeight(1).textAlign(TextAlign.Center)
-              Button() { Text('〉').fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN) }
-                .width(32).height(32).backgroundColor('transparent').onClick(() => { this.nextMonth(); })
+              Button() { Text('›').fontSize(25).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN) }
+                .width(48).height(48).accessibilityText('下个月').backgroundColor('transparent').onClick(() => { this.nextMonth(); })
             }
             .width('100%').alignItems(VerticalAlign.Center)
           }
@@ -144,7 +140,7 @@ export struct TimelineTab {
                   }
                   .width('100%').height(32)
                   .padding({ left: 16, right: 16 })
-                  .backgroundColor(heatmapColor(this.computeMoodCode(day.records), Math.abs(day.dominantScore), true, this.darkMode))
+                  .backgroundColor(resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT)
                   .borderRadius({ topLeft: 12, topRight: 12, bottomLeft: 0, bottomRight: 0 })
 
                   // 记录项
@@ -152,10 +148,10 @@ export struct TimelineTab {
                     ForEach(day.records, (r: MoodRecord) => {
                       Row() {
                         Image(getMoodIconResource(r.score))
-                          .width(24).height(24).objectFit(ImageFit.Contain)
+                          .width(36).height(36).sourceSize({ width: 144, height: 144 }).objectFit(ImageFit.Contain)
                         Column() {
                           Row() {
-                            Text(getMoodLabel(r.score))
+                            Text(Mood.LABELS[r.score + 2])
                               .fontSize(18).fontWeight(600)
                               .fontColor(this.getEmotionColor(r.score))
                             Text('·')
@@ -183,10 +179,12 @@ export struct TimelineTab {
                       }
                       .width('100%').alignItems(VerticalAlign.Top)
                       .padding({ left: 16, right: 16 })
+                      .constraintSize({ minHeight: 48 }).focusable(true)
+                      .accessibilityText(this.formatTime(r.timestamp) + '，' + Mood.LABELS[r.score + 2] + '，查看详情')
                       .onClick(() => {
                         this.getUIContext().getRouter().pushUrl({
                           url: 'pages/EntryDetail',
-                          params: { recordId: r.id }
+                          params: { recordId: r.id, fromTab: 1 }
                         });
                       })
                     }, (r: MoodRecord) => r.id)
@@ -200,7 +198,7 @@ export struct TimelineTab {
                 .padding({ bottom: 16 })
               }
             // 编辑不改变日期或记录 ID，内容变更也必须让 ArkUI 更新该日分组。
-            }, (day: DayGroup) => day.dateStr + ':' + JSON.stringify(day.records))
+            }, (day: DayGroup) => day.dateStr + ':' + this.generation)
 
             ListItem() { Row() }.height(140)
           }
@@ -216,9 +214,9 @@ export struct TimelineTab {
           Image($r('app.media.img_home_cloud'))
             .width(120).height(120).objectFit(ImageFit.Contain)
             .opacity(0.8)
-          Text('还没有记录').fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+          Text('这个月还没有记录').fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
             .margin({ top: S.MD })
-          Text('点击底部 ⊕ 写下第一条心情吧').fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+          Text('可以切换月份，或回到今日记一笔').fontSize(F.CAPTION).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
             .margin({ top: S.XS })
         }
         .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center).alignItems(HorizontalAlign.Center)

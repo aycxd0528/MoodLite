@@ -1,4 +1,4 @@
-import { MoodRecord } from './MoodRecord';
+import { MoodRecord, formatDateStr, generateUUID } from './MoodRecord';
 
 interface RawMoodRecord {
   id?: Object;
@@ -101,4 +101,54 @@ export function buildEditedMoodRecord(
     location: original.location,
     tags: [...tags],
   };
+}
+
+/** A score is an explicit choice. A neutral score (0) is not the absence of input. */
+export function createMoodEntry(score: number, text: string, tags: string[],
+  timestamp: number = Date.now()): MoodRecord | null {
+  if (!Number.isInteger(score) || score < -2 || score > 2 ||
+    !Number.isFinite(timestamp) || timestamp <= 0 || !Number.isFinite(new Date(timestamp).getTime())) return null;
+  return {
+    id: generateUUID(), timestamp: timestamp, dateStr: formatDateStr(new Date(timestamp)),
+    score: score, text: text, images: [], location: '', tags: [...tags],
+  };
+}
+
+/** No second tap while I/O is pending. A failed write can be retried immediately. */
+export class TapGuard {
+  private busy: boolean = false;
+  private savedAt: number = 0;
+
+  begin(now: number): boolean {
+    const elapsed: number = now - this.savedAt;
+    if (this.busy || (this.savedAt > 0 && elapsed >= 0 && elapsed < 550)) return false;
+    this.busy = true;
+    return true;
+  }
+
+  end(success: boolean, now: number): void {
+    this.busy = false;
+    this.savedAt = success ? now : 0;
+  }
+}
+
+/** Migration is stricter than the tolerant V1 list renderer. Never import partial data. */
+export function readLegacyJournal(raw: string): MoodRecord[] {
+  const items: Object = JSON.parse(raw) as Object;
+  if (!Array.isArray(items)) throw new Error('Unsupported journal format');
+  const records: MoodRecord[] = [];
+  const ids: Set<string> = new Set<string>();
+  for (const item of items as Object[]) {
+    const record: MoodRecord | null = normalizeMoodRecord(item);
+    if (record === null || ids.has(record.id)) throw new Error('Invalid or duplicate journal entry');
+    const original: RawMoodRecord = item as RawMoodRecord;
+    if ((original.text !== undefined && original.text !== record.text) ||
+      (original.location !== undefined && original.location !== record.location) ||
+      (original.tags !== undefined && JSON.stringify(original.tags) !== JSON.stringify(record.tags)) ||
+      (original.images !== undefined && JSON.stringify(original.images) !== JSON.stringify(record.images)) ||
+      Number(original.score) !== record.score) throw new Error('Lossy journal conversion');
+    ids.add(record.id);
+    records.push(record);
+  }
+  return records;
 }

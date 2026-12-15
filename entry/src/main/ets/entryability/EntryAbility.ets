@@ -89,6 +89,9 @@ export default class EntryAbility extends UIAbility {
     window.getLastWindow(this.context).then((mainWindow: window.Window) => {
       try {
         const uiRouter = mainWindow.getUIContext().getRouter();
+        // A warm widget launch must never replace an in-progress editor.
+        const current = uiRouter.getState();
+        if (current.name === 'AddEntry' || current.path.endsWith('/AddEntry')) return;
         if (intent.targetPage === 'pages/MainPage') {
           if (intent.tab !== null) {
             AppStorage.setOrCreate('moodlite_tab', intent.tab);

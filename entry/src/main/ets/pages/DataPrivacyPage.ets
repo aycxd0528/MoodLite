@@ -14,6 +14,8 @@ interface PrivacyItem {
 
 const PRIVACY_ITEMS: PrivacyItem[] = [
   { title: '只保存在本机', detail: '情绪记录、标签与主题配置仅保存在你的设备中。' },
+  { title: '升级与删除', detail: '从 1.0 升级时，应用会在本机保留一份升级前的原始数据用于故障恢复。删除 2.0 中的记录不会擦除这份旧副本。' },
+  { title: '桌面卡片', detail: '添加卡片后，桌面可见当天心情和本月摘要，不显示文字或标签。需要保密时请移除卡片。' },
   { title: '无需账号', detail: '使用 MoodLite 不需要注册、登录或提供个人身份信息。' },
   { title: '不上传情绪内容', detail: '应用不包含网络访问能力，也不会把日记内容发送到服务器。' },
   { title: '不调用第三方 AI', detail: '记录与统计均在本地完成，不接入第三方分析或生成服务。' },
@@ -50,8 +52,7 @@ struct DataPrivacyPage {
             .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
 
           Row() {
-            Image($r('app.media.ic_back'))
-              .width(24).height(24).objectFit(ImageFit.Contain)
+            Image($r('app.media.ic_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
               .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
               .onClick(() => { this.getUIContext().getRouter().back(); })
             Blank()

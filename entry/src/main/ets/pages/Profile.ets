@@ -1,3 +1,4 @@
+import DataManager from '../data/DataManager';
 /**
  * Profile — v2.0 设置/我的（深色模式全适配 + 主题选择器）
  */
@@ -60,7 +61,7 @@ struct ThemePickerDialog {
                 .fontWeight(FontWeight.Bold)
             }
           }
-          .width('100%').height(56).alignItems(VerticalAlign.Center)
+          .width('100%').constraintSize({ minHeight: 56 }).alignItems(VerticalAlign.Center)
           .padding({ left: S.XS, right: S.XS })
           .borderRadius(R.SMALL)
           .backgroundColor(
@@ -146,7 +147,8 @@ export struct Profile {
                       if (it.label === '深色模式') {
                         Toggle({ type: ToggleType.Switch, isOn: this.darkMode })
                           .selectedColor(resolveColors(this.darkMode, this.currentTheme).ACTION_BG)
-                          .onChange((v: boolean) => { this.darkMode = v; })
+                          .accessibilityText('深色模式')
+                          .onChange((v: boolean) => { this.darkMode = v; DataManager.refreshWidgets(); })
                       }
                     } else {
                       Image($r('app.media.ic_right_arrow')).width(16).height(16)
@@ -154,7 +156,7 @@ export struct Profile {
                         .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
                     }
                   }
-                  .width('100%').height(56).alignItems(VerticalAlign.Center)
+                  .width('100%').constraintSize({ minHeight: 56 }).alignItems(VerticalAlign.Center)
                   .onClick(() => {
                     if (it.label === '数据与隐私') {
                       this.getUIContext().getRouter().pushUrl({ url: 'pages/DataPrivacyPage' });
@@ -190,7 +192,7 @@ export struct Profile {
                     .objectFit(ImageFit.Contain)
                     .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
                 }
-                .width('100%').height(56).alignItems(VerticalAlign.Center)
+                .width('100%').constraintSize({ minHeight: 56 }).alignItems(VerticalAlign.Center)
                 .onClick(() => { this.showThemeDialog(); })
               }
             }

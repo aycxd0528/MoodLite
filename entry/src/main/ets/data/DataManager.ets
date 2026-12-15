@@ -1,19 +1,10 @@
-/**
- * DataManager —— 本地持久化单例（Preferences 存储）
- *
- * 职责：
- * - 情绪记录的 CRUD 操作
- * - 首次启动状态管理
- * - 所有写入自动触发 flush 落盘
- */
-
+import { JournalStore } from './JournalStore';
 import dataPreferences from '@ohos.data.preferences';
 import { MoodRecord } from '../model/MoodRecord';
-import { normalizeMoodRecord, parseMoodRecords } from '../model/MoodRecordPolicy';
+import { normalizeMoodRecord } from '../model/MoodRecordPolicy';
 import WidgetSyncManager from '../common/utils/WidgetSyncManager';
 
 const STORE_NAME = 'moodlite_db';
-const KEY_RECORDS = 'records';
 const KEY_FIRST_LAUNCH = 'first_launch';
 
 class DataManager {
@@ -23,6 +14,10 @@ class DataManager {
   private writeQueue: Promise<void> = Promise.resolve();
   private initPromise: Promise<void> | null = null;
   private ready: boolean = false;
+  private journal: JournalStore = new JournalStore();
+  private widgetPending: boolean = false;
+  private widgetRunning: boolean = false;
+  private change: number = 0;
   private cache: MoodRecord[] = [];
 
   static getInstance(): DataManager {
@@ -58,19 +53,40 @@ class DataManager {
   private async doInit(): Promise<void> {
     try {
       this.preferences = await dataPreferences.getPreferences(this.context!, STORE_NAME);
-      // 预热内存缓存
-      const recordsRaw = await this.preferences.get(KEY_RECORDS, '[]') as string;
-      this.cache = parseMoodRecords(recordsRaw);
-
+      this.cache = await this.journal.open(this.context!, this.preferences);
       this.ready = true;
-      console.info('[MoodLite] DataManager init complete — ' + this.cache.length + ' records cached');
-      // 为旧版本升级后的已有数据建立跨进程卡片快照。
-      await WidgetSyncManager.updateWidgets(this.context!, this.cache);
-    } catch (err) {
+      this.change++;
+      this.refreshWidgets();
+    } catch (_err) {
       this.ready = false;
-      const msg = '[MoodLite] Preferences init failed: ' + JSON.stringify(err);
-      console.error(msg);
-      throw new Error(msg);
+      // A database error can contain private text. Do not log it.
+      throw new Error('Journal unavailable');
+    }
+  }
+
+  revision(): number { return this.change; }
+
+  /** Only one publisher at a time. Coalesce edits while a slow form host is busy. */
+  refreshWidgets(): void {
+    if (!this.ready || this.context === null) return;
+    this.widgetPending = true;
+    if (this.widgetRunning) return;
+    this.widgetRunning = true;
+    setTimeout(() => { this.publishWidgets(); }, 0);
+  }
+
+  private async publishWidgets(): Promise<void> {
+    try {
+      while (this.widgetPending && this.context !== null) {
+        this.widgetPending = false;
+        try {
+          await WidgetSyncManager.updateWidgets(this.context, this.cache);
+        } catch (_err) {
+          console.warn('[MoodLite] Widget refresh deferred');
+        }
+      }
+    } finally {
+      this.widgetRunning = false;
     }
   }
 
@@ -119,44 +135,44 @@ class DataManager {
     return this.cache.filter(r => r.dateStr.startsWith(prefix));
   }
 
-  /** 保存/更新记录：同 ID 则删除旧记录后插入头部（串行化防竞态） */
+  /** Publish a new, immutable list only after the single-row commit succeeds. */
   async saveRecord(record: MoodRecord): Promise<boolean> {
     return this.enqueue(async () => {
-      if (!this.preferences) return false;
-      const normalized: MoodRecord | null = normalizeMoodRecord(record);
-      if (normalized === null) return false;
-      const filtered: MoodRecord[] = this.cache.filter((item: MoodRecord) => item.id !== normalized.id);
-      filtered.push(normalized);
-      filtered.sort((a: MoodRecord, b: MoodRecord): number => b.timestamp - a.timestamp);
-
-      await this.preferences.put(KEY_RECORDS, JSON.stringify(filtered));
-      await this.preferences.flush();
-
-      // 落盘成功，更新内存缓存
-      this.cache = filtered;
-
-      // 数据已安全落盘；在保存结束前发出桌面卡片更新。
-      if (this.context) {
-        await WidgetSyncManager.updateWidgets(this.context, filtered);
-      }
+      if (!this.ready) return false;
+      const saved = normalizeMoodRecord(record);
+      if (saved === null) return false;
+      const next: MoodRecord[] = this.cache.filter((item: MoodRecord) => item.id !== saved.id);
+      const pos: number = next.findIndex((item: MoodRecord) =>
+        item.timestamp < saved.timestamp || (item.timestamp === saved.timestamp && item.id > saved.id));
+      next.splice(pos < 0 ? next.length : pos, 0, saved);
+      await this.journal.put(saved);
+      this.cache = next;
+      this.change++;
+      this.refreshWidgets();
       return true;
     });
   }
 
-  /** 删除单条记录（串行化防竞态） */
   async deleteRecord(id: string): Promise<boolean> {
+    return this.remove(id, null);
+  }
+
+  async undoNew(record: MoodRecord): Promise<boolean> {
+    if (record.text.length || record.tags.length || record.location.length || record.images.length) return false;
+    return this.remove(record.id, record);
+  }
+
+  private async remove(id: string, expected: MoodRecord | null): Promise<boolean> {
     return this.enqueue(async () => {
-      if (!this.preferences) return false;
-      const filtered: MoodRecord[] = this.cache.filter((record: MoodRecord) => record.id !== id);
-      await this.preferences.put(KEY_RECORDS, JSON.stringify(filtered));
-      await this.preferences.flush();
-
-      // 落盘成功，更新内存缓存
-      this.cache = filtered;
-
-      if (this.context) {
-        await WidgetSyncManager.updateWidgets(this.context, filtered);
-      }
+      if (!this.ready) return false;
+      const current = this.cache.find((row: MoodRecord) => row.id === id);
+      if (!current) return false;
+      if (expected && JSON.stringify(current) !== JSON.stringify(normalizeMoodRecord(expected))) return false;
+      const next = this.cache.filter((row: MoodRecord) => row.id !== id);
+      await this.journal.remove(id);
+      this.cache = next;
+      this.change++;
+      this.refreshWidgets();
       return true;
     });
   }
@@ -168,7 +184,7 @@ class DataManager {
         try {
           resolve(await fn());
         } catch (err) {
-          console.error('[MoodLite] write op failed: ' + JSON.stringify(err));
+          console.error('[MoodLite] Journal write failed');
           resolve(false);
         }
       });
@@ -198,17 +214,6 @@ class DataManager {
     }
   }
 
-  /** 清空全部数据（调试用） */
-  async clearAll(): Promise<void> {
-    if (!this.preferences) return;
-    try {
-      await this.preferences.clear();
-      await this.preferences.flush();
-      this.cache = [];
-    } catch (err) {
-      console.error('[MoodLite] clearAll failed: ' + JSON.stringify(err));
-    }
-  }
 }
 
 export default DataManager.getInstance();

@@ -1,7 +1,7 @@
 /**
  * GlassCard — 全局毛玻璃卡片组件 (v2.0)
  *
- * 视觉：半透明卡片背景 + backdropBlur + 弱边框高光线。
+ * 视觉：主题表面 + 细边框；无需每张卡都合成背景模糊。
  * 颜色自动跟随主题 CARD 色值，不再硬编码 BlossomPink 特定色。
  */
 
@@ -14,8 +14,6 @@ export struct GlassCard {
   @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   cardPadding: number = L.CARD_PAD;
   cardRadius: number = R.CARD;
-  blurRadius: number = 16;
-  bgOpacity: number = 0.75;
 
   @BuilderParam content: () => void = this.empty;
 
@@ -32,11 +30,10 @@ export struct GlassCard {
           ? 'rgba(255, 255, 255, 0.08)'
           : 'rgba(255, 255, 255, 0.40)'
       })
-      .backdropBlur(this.blurRadius)
       .shadow({
-        radius: 30,
+        radius: 12,
         color: resolveColors(this.darkMode, this.currentTheme).SHADOW_COLOR,
-        offsetY: 10
+        offsetY: 3
       })
       .padding(this.cardPadding)
   }

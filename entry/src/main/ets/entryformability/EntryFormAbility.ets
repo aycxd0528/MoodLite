@@ -10,7 +10,7 @@ import FormExtensionAbility from '@ohos.app.form.FormExtensionAbility';
 import formBindingData from '@ohos.app.form.formBindingData';
 import formProvider from '@ohos.app.form.formProvider';
 import formInfo from '@ohos.app.form.formInfo';
-import { buildWidgetSummary, WidgetSummary } from '../viewmodel/WidgetViewModel';
+import { buildWidgetSummary, snapshotForDay, WidgetSummary } from '../viewmodel/WidgetViewModel';
 import {
   addWidgetFormId,
   readWidgetSnapshot,
@@ -38,7 +38,7 @@ export default class EntryFormAbility extends FormExtensionAbility {
   onUpdateForm(formId: string): void {
     addWidgetFormId(this.context, formId).then(() => readWidgetSnapshot(this.context))
       .then((snapshot: WidgetSummary | null) => {
-        const data: WidgetSummary = snapshot ?? buildWidgetSummary([], new Date(), false);
+        const data: WidgetSummary = snapshotForDay(snapshot, new Date());
         return formProvider.updateForm(formId, formBindingData.createFormBindingData(data));
       }).catch((err: Error) => {
         console.error('[MoodLite] onUpdateForm failed: ' + JSON.stringify(err));
@@ -61,7 +61,7 @@ export default class EntryFormAbility extends FormExtensionAbility {
   private async loadAndUpdate(want: Record<string, Object>): Promise<void> {
     try {
       const snapshot: WidgetSummary | null = await readWidgetSnapshot(this.context);
-      const data: WidgetSummary = snapshot ?? buildWidgetSummary([], new Date(), false);
+      const data: WidgetSummary = snapshotForDay(snapshot, new Date());
       const binding = formBindingData.createFormBindingData(data);
       const formId = this.extractFormId(want);
       if (formId) {

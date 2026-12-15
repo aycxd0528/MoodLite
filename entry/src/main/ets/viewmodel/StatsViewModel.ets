@@ -460,7 +460,7 @@ export function calcWeeklyBreakdown(
 
 // ========== 连续天数 ==========
 
-export function calcStreak(records: MoodRecord[]): StreakInfo {
+export function calcStreak(records: MoodRecord[], now: Date = new Date()): StreakInfo {
   if (records.length === 0) {
     return { currentStreak: 0, longestStreak: 0, streakStart: '' };
   }
@@ -489,32 +489,14 @@ export function calcStreak(records: MoodRecord[]): StreakInfo {
 
   let currentStreak = 0;
   let streakStart = '';
-  const now = new Date();
-  const today = formatDateStr(now);
-  const yesterday = formatDateStr(new Date(now.getTime() - 86400000));
-
-  let check = today;
-  if (!uniqueDays.includes(today)) {
-    check = yesterday;
-  }
-
-  const sortedDesc = sortDesc(uniqueDays);
-  if (sortedDesc.length > 0 && sortedDesc[0] < check) {
-    check = sortedDesc[0];
-  }
-
-  let cursor = new Date(check);
-  for (let i = 0; i < sortedDesc.length; i++) {
-    const day = formatDateStr(cursor);
-    if (uniqueDays.includes(day)) {
-      if (currentStreak === 0) {
-        streakStart = day;
-      }
-      currentStreak++;
-      cursor = new Date(cursor.getTime() - 86400000);
-    } else {
-      break;
-    }
+  const days = new Set<string>(uniqueDays);
+  // Move a calendar day, not 24 hours: local midnight and DST are significant.
+  const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  if (!days.has(formatDateStr(cursor))) cursor.setDate(cursor.getDate() - 1);
+  while (days.has(formatDateStr(cursor))) {
+    streakStart = formatDateStr(cursor);
+    currentStreak++;
+    cursor.setDate(cursor.getDate() - 1);
   }
 
   return {

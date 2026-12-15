@@ -79,7 +79,7 @@ struct MoodWidgetCard {
       postCardAction(this, {
         action: 'router',
         abilityName: 'EntryAbility',
-        params: { targetPage: 'pages/MainPage' }
+        params: { targetPage: 'pages/MainPage', tab: 0 }
       });
     })
   }

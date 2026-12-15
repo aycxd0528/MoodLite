@@ -61,13 +61,13 @@ struct Welcome {
 
         // ====== 3. 玻璃拟态卡片 ======
         Column() {
-          Text('记录每日情绪')
+          Text('轻点一次，记下心情')
             .fontSize(22)
             .fontWeight(FontWeight.Bold)
             .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
             .margin({ top: S.XL, bottom: S.XS })
 
-          Text('发现内心轨迹')
+          Text('只在本机，文字可选')
             .fontSize(14)
             .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_HINT)
             .margin({ bottom: 36 })

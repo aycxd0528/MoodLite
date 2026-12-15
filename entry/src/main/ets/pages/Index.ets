@@ -30,7 +30,7 @@ struct Index {
   @StorageProp('darkMode') darkMode: boolean = false;
   @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @State status: LoadStatus = 'LOADING';
-  @State statusMsg: string = '正在初始化...';
+  @State statusMsg: string = '正在读取本机记录…';
   private timeoutId: number = -1;
   private attemptId: number = 0;
 
@@ -44,7 +44,7 @@ struct Index {
     this.clearTimer();
     const attempt: number = ++this.attemptId;
     this.status = 'LOADING';
-    this.statusMsg = '正在初始化...';
+    this.statusMsg = '正在读取本机记录…';
     try {
       const uiCtx: UIContext = this.getUIContext();
       const hostCtx: Context | undefined = uiCtx.getHostContext();
@@ -56,14 +56,14 @@ struct Index {
       const ctx: Context = hostCtx;
       console.info('[MoodLite] Index — context acquired');
 
-      // 3 秒超时熔断 —— 防止异步链静默挂起
-      const TIMEOUT_MS = 3000;
+      // 30 秒超时熔断 —— 防止异步链静默挂起
+      const TIMEOUT_MS = 30000;
       this.timeoutId = setTimeout(() => {
         if (attempt === this.attemptId && this.status === 'LOADING') {
           console.warn('[MoodLite] Index init TIMEOUT — forcing EMPTY fallback');
           this.timeoutId = -1;
           this.status = 'EMPTY';
-          this.statusMsg = '加载超时，请重试';
+          this.statusMsg = '记录还在准备中，请稍后重试';
         }
       }, TIMEOUT_MS);
 
@@ -84,7 +84,7 @@ struct Index {
           this.clearTimer();
           console.error('[MoodLite] Index init FAILED: ' + JSON.stringify(err));
           this.status = 'EMPTY';
-          this.statusMsg = '初始化失败，请重试';
+          this.statusMsg = '暂时无法读取记录，已停止写入。请勿卸载或清空应用。';
         });
     } catch (syncErr) {
       if (attempt !== this.attemptId) return;

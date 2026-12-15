@@ -1,0 +1,25 @@
+name: MoodLite 2 • offline regression
+on:
+  push:
+    branches: [release/moodlite-2.0]
+permissions:
+  contents: read
+jobs:
+  node-sqlite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Isolated transpiler
+        run: npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/checks" typescript@5.9.3
+      - name: Offline and UX contracts, SQLite recovery, widget mocks
+        run: |
+          node scripts/verify-offline.mjs
+          export MOODLITE_TYPESCRIPT="$RUNNER_TEMP/checks/node_modules/typescript"
+          TZ=Asia/Shanghai node --test scripts/*.test.mjs
+          TZ=America/Los_Angeles node --test scripts/journal-v2.test.mjs

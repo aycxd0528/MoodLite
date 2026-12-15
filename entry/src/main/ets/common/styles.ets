@@ -320,7 +320,7 @@ export const GlassDark: GlassTokens = {
 // ========== 阴影（极度克制） ==========
 
 export const Shadow: ShadowTokens = {
-  CARD: { radius: 30, color: BlossomPinkLight.SHADOW_COLOR, offsetY: 10 },
+  CARD: { radius: 16, color: BlossomPinkLight.SHADOW_COLOR, offsetY: 4 },
   PLUS: { radius: 12, color: 'rgba(255,139,167,0.4)', offsetY: 4 },
 };
 
@@ -334,8 +334,8 @@ export const R: RadiusTokens = {
 
 export const S: SpacingTokens = {
   XS: 8, SM: 12, MD: 16, LG: 24, XL: 32,
-  BOTTOM_BREATH: 200,
-  HEADER_TOP: 56,
+  BOTTOM_BREATH: 124,
+  HEADER_TOP: 34,
 };
 
 // ========== 字号 ==========
@@ -347,7 +347,7 @@ export const F: FontTokens = {
 // ========== 布局 ==========
 
 export const L: LayoutTokens = {
-  GRADIENT_H: '35%', TAB_BAR_H: 72, CARD_PAD: 24, CENTER_BTN: 56,
+  GRADIENT_H: '35%', TAB_BAR_H: 68, CARD_PAD: 18, CENTER_BTN: 56,
 };
 
 // ========== 情绪枚举（表情与标签固定，不随主题变化） ==========

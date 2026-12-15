@@ -38,8 +38,7 @@ struct AboutPage {
             .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
 
           Row() {
-            Image($r('app.media.ic_back'))
-              .width(24).height(24).objectFit(ImageFit.Contain)
+            Image($r('app.media.ic_back')).width(44).height(44).padding(10).focusable(true).accessibilityText('返回').objectFit(ImageFit.Contain)
               .fillColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
               .onClick(() => { this.getUIContext().getRouter().back(); })
             Blank()
@@ -59,7 +58,7 @@ struct AboutPage {
                 Text('MoodLite 轻心记')
                   .fontSize(F.TITLE).fontWeight(FontWeight.Bold)
                   .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-                Text('版本 1.0.0')
+                Text('版本 2.0.0')
                   .fontSize(F.CAPTION)
                   .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
               }
@@ -71,7 +70,7 @@ struct AboutPage {
                 Text('轻一点记录，更清楚地看见自己')
                   .fontSize(F.SUBTITLE).fontWeight(FontWeight.Bold)
                   .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-                Text('MoodLite 专注于低门槛的情绪记录与月度回顾，帮助你在日常里留下一点自我觉察。')
+                Text('轻点表情就能记下心情。想写时再补一句，月底回看自己的每一天。')
                   .fontSize(F.BODY).lineHeight(26)
                   .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
                 Text('应用完全离线运行，无需登录。你的记录不会离开这台设备。')

@@ -2,6 +2,7 @@ import { MoodRecord, formatDateStr, getMoodEmoji, getMoodLabel } from '../model/
 import { calcStreak, countUniqueRecordDays, recordsForMonth } from './StatsViewModel';
 
 export interface WidgetSummary {
+  dayKey: string;
   mood: string;
   moodLabel: string;
   todayMood: string;
@@ -84,11 +85,12 @@ export function buildWidgetSummary(
   const neutralPercent: number = total > 0 ? Math.max(0, 100 - happyPercent - sadPercent) : 0;
 
   return {
+    dayKey: today,
     mood: todayRecord ? getMoodEmoji(todayRecord.score) : '😐',
     moodLabel: todayRecord ? getMoodLabel(todayRecord.score) : 'MoodLite',
     todayMood: todayRecord ? getMoodLabel(todayRecord.score) : '--',
     todayScore: todayRecord ? todayRecord.score : 0,
-    streak: calcStreak(records).currentStreak,
+    streak: calcStreak(records, now).currentStreak,
     recordDays: countUniqueRecordDays(monthRecords),
     happyPercent: happyPercent,
     sadPercent: sadPercent,
@@ -96,4 +98,10 @@ export function buildWidgetSummary(
     darkMode: darkMode ? 1 : 0,
     monthDays: buildCompactMonthData(monthRecords, year, month),
   };
+}
+
+/** An old snapshot must not present yesterday's entry as today's. */
+export function snapshotForDay(snapshot: WidgetSummary | null, now: Date): WidgetSummary {
+  if (snapshot && snapshot.dayKey === formatDateStr(now)) return snapshot;
+  return buildWidgetSummary([], now, snapshot !== null && snapshot.darkMode === 1);
 }

@@ -2,7 +2,7 @@
  * StatsContent — 情绪统计看板 (内嵌组件，使用 StatsViewModel 聚合层)
  */
 
-import { MoodRecord, CalendarDayItem, getMoodLabel } from '../model/MoodRecord';
+import { MoodRecord, CalendarDayItem } from '../model/MoodRecord';
 import { Token, Dark, R, S, F } from '../common/styles';
 import { resolveColors } from '../common/ThemeManager';
 import { GlassCard } from '../common/components/GlassCard';
@@ -24,6 +24,8 @@ export struct StatsContent {
   @StorageLink('darkMode') darkMode: boolean = false;
   @StorageLink('currentTheme') currentTheme: string = 'blossomPink';
   @Prop @Watch('onRecordsChange') records: MoodRecord[] = [];
+  @State selectedDay: string = '';
+  @State daySummary: string = '';
   @State year: number = new Date().getFullYear();
   @State month: number = new Date().getMonth() + 1;
   @State calendarCells: CalendarDayItem[] = [];
@@ -38,6 +40,8 @@ export struct StatsContent {
   onRecordsChange(): void { this.refresh(); }
 
   refresh(): void {
+    this.selectedDay = '';
+    this.daySummary = '';
     const monthRecords: MoodRecord[] = recordsForMonth(this.records, this.year, this.month);
 
     this.calendarCells = generateCalendarGrid(this.year, this.month, monthRecords);
@@ -55,6 +59,14 @@ export struct StatsContent {
       this.neutralPercent = 0;
     }
     this.recordDays = monthlyStats.totalDays;
+  }
+
+  private describe(cell: CalendarDayItem): string {
+    if (!cell.isCurrentMonth) return '';
+    const date = this.month + '月' + Number(cell.dateStr.slice(-2)) + '日';
+    if (cell.count === 0) return date + '，没有记录';
+    const labels: string[] = ['', '低落', '平静', '愉悦', '混合'];
+    return date + ' · ' + cell.count + ' 条 · ' + labels[cell.moodCode];
   }
 
   prevMonth(): void {
@@ -77,13 +89,13 @@ export struct StatsContent {
             // 月份导航
             Row() {
               Button() { Text('〈').fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN) }
-                .width(32).height(32).backgroundColor('transparent').onClick(() => { this.prevMonth(); })
+                .width(48).height(48).accessibilityText('上个月').backgroundColor('transparent').onClick(() => { this.prevMonth(); })
               Blank()
               Text(this.year + '年' + MONTH_NAMES[this.month - 1]).fontSize(18).fontWeight(FontWeight.Bold)
                 .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
               Blank()
               Button() { Text('〉').fontSize(F.BODY).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN) }
-                .width(32).height(32).backgroundColor('transparent').onClick(() => { this.nextMonth(); })
+                .width(48).height(48).accessibilityText('下个月').backgroundColor('transparent').onClick(() => { this.nextMonth(); })
             }
             .width('100%').margin({ bottom: S.SM })
 
@@ -96,94 +108,44 @@ export struct StatsContent {
             }
             .width('100%')
 
-            // 热力图网格
+            // A numeral and a spoken summary complement the color, never a color-only control.
             Grid() {
-              ForEach(this.calendarCells, (cell: CalendarDayItem, index: number) => {
+              ForEach(this.calendarCells, (cell: CalendarDayItem) => {
                 GridItem() {
-                  Column()
-                    .width('100%').height('100%')
-                    .borderRadius(4)
-                    .backgroundColor(
-                      !cell.isCurrentMonth
-                        ? 'transparent'
-                        : (cell.count === 0
-                          ? (this.darkMode ? '#3D3D5A' : Token.BAR_BG)
-                          : heatmapColor(cell.moodCode,
-                      (cell.moodCode === 4 || cell.moodCode === 2) ? Math.min(2, cell.count * 0.5) : Math.abs(cell.avgScore),
-                      cell.isCurrentMonth, this.darkMode))
-                    )
+                  if (cell.isCurrentMonth) {
+                    Button({ type: ButtonType.Normal }) {
+                      Column({ space: 4 }) {
+                        Text(String(Number(cell.dateStr.slice(-2)))).fontSize(13)
+                          .fontWeight(cell.count > 0 ? FontWeight.Bold : FontWeight.Regular)
+                          .fontColor(cell.count > 0 ? resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN :
+                            resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
+                        Row().height(6).width('62%').borderRadius(4)
+                          .backgroundColor(cell.count === 0 ? Color.Transparent :
+                            heatmapColor(cell.moodCode, Math.max(1, Math.abs(cell.avgScore)), true, this.darkMode))
+                      }.justifyContent(FlexAlign.Center).width('100%').height('100%')
+                    }
+                    .padding(0).width('100%').height('100%').borderRadius(10)
+                    .backgroundColor(this.selectedDay === cell.dateStr ?
+                      resolveColors(this.darkMode, this.currentTheme).PINK_LIGHT : Color.Transparent)
+                    .accessibilityText(this.describe(cell))
                     .onClick(() => {
-                      if (!cell.isCurrentMonth || cell.count === 0) return;
-                      const scoreInt = Math.round(cell.avgScore);
-                      const moodLabel = getMoodLabel(scoreInt);
-                      const msg = cell.dateStr + '  ' + moodLabel + ' (' + cell.avgScore.toFixed(1) + ')';
-                      try { this.getUIContext().getPromptAction().showToast({ message: msg, duration: 2000 }); } catch (_e) { console.debug('[MoodLite] toast failed: ' + JSON.stringify(_e)); }
+                      this.selectedDay = cell.dateStr;
+                      this.daySummary = this.describe(cell);
                     })
+                  }
                 }
               }, (cell: CalendarDayItem) => calendarCellRenderKey(cell))
             }
             .columnsTemplate('1fr 1fr 1fr 1fr 1fr 1fr 1fr')
             .rowsTemplate('1fr 1fr 1fr 1fr 1fr 1fr')
-            .columnsGap(6).rowsGap(6)
-            .width('100%').aspectRatio(1.16).margin({ top: S.XS })
+            .width('100%').height(288).margin({ top: S.XS })
 
-            // 色阶图例：2×2
-            Column({ space: S.XS }) {
-              Row() {
-                Column() {
-                  Row() {
-                    Text('低落').fontSize(F.TINY).width(28).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-                    Column().width(10).height(10).backgroundColor('#B5D8F7').borderRadius(2).margin({ left: 2 })
-                    Column().width(10).height(10).backgroundColor('#90C4F0').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#6DADE5').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#5095D8').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#3B7EC2').borderRadius(2).margin({ left: 1 })
-                  }
-                }
-                .layoutWeight(1)
-
-                Column() {
-                  Row() {
-                    Text('愉悦').fontSize(F.TINY).width(28).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-                    Column().width(10).height(10).backgroundColor('#FFCCDD').borderRadius(2).margin({ left: 2 })
-                    Column().width(10).height(10).backgroundColor('#FAAEC7').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#F590AE').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#E87398').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#D0557A').borderRadius(2).margin({ left: 1 })
-                  }
-                }
-                .layoutWeight(1)
-              }
-              .width('100%')
-
-              Row() {
-                Column() {
-                  Row() {
-                    Text('平静').fontSize(F.TINY).width(28).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-                    Column().width(10).height(10).backgroundColor('#FFFAE0').borderRadius(2).margin({ left: 2 })
-                    Column().width(10).height(10).backgroundColor('#FFF5B3').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#FFED80').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#FFE44D').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#FFD700').borderRadius(2).margin({ left: 1 })
-                  }
-                }
-                .layoutWeight(1)
-
-                Column() {
-                  Row() {
-                    Text('混合').fontSize(F.TINY).width(28).fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_GRAY)
-                    Column().width(10).height(10).backgroundColor('#D49DE4').borderRadius(2).margin({ left: 2 })
-                    Column().width(10).height(10).backgroundColor('#C265D2').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#AB47BC').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#8E24AA').borderRadius(2).margin({ left: 1 })
-                    Column().width(10).height(10).backgroundColor('#6A1B9A').borderRadius(2).margin({ left: 1 })
-                  }
-                }
-                .layoutWeight(1)
-              }
-              .width('100%')
-            }
-            .width('100%').margin({ top: S.SM })
+            Text(this.daySummary || (this.recordDays > 0 ? '选一天，查看记录数和心情' : '这个月还没有记录'))
+              .fontSize(F.CAPTION).fontWeight(FontWeight.Medium).textAlign(TextAlign.Center)
+              .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
+              .width('100%').constraintSize({ minHeight: 44 })
+              .backgroundColor(resolveColors(this.darkMode, this.currentTheme).BG)
+              .borderRadius(R.SMALL).margin({ top: S.XS })
 
           }
           .width('100%')
@@ -264,13 +226,13 @@ export struct StatsContent {
                   Text(td.tag)
                     .fontSize(F.CAPTION).fontWeight(FontWeight.Medium)
                     .fontColor(resolveColors(this.darkMode, this.currentTheme).TEXT_MAIN)
-                    .width(48)
+                    .width('32%').maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
 
                   Column() {
                     Row() {
                       Column()
                         .height(8)
-                        .width(Math.max(4, 140 * td.count / this.tagDistributions[0].count))
+                        .width(Math.max(3, Math.round(100 * td.count / this.tagDistributions[0].count)) + '%')
                         .backgroundColor(
                           td.avgScore >= 0.5 ? resolveColors(this.darkMode, this.currentTheme).PINK
                           : td.avgScore <= -0.5 ? resolveColors(this.darkMode, this.currentTheme).BLUE_DEEP
@@ -278,7 +240,7 @@ export struct StatsContent {
                         )
                         .borderRadius(4)
                     }
-                    .width(140).height(8)
+                    .width('100%').height(8)
                     .backgroundColor(this.darkMode ? Dark.BAR_TRACK : Token.BAR_TRACK)
                     .borderRadius(4)
                   }
@@ -297,7 +259,7 @@ export struct StatsContent {
                   .alignItems(HorizontalAlign.End).width(48)
                 }
                 .width('100%').margin({ bottom: S.SM })
-              }, (td: TagDistribution) => td.tag)
+              }, (td: TagDistribution) => td.tag + ':' + td.count + ':' + td.avgScore)
             }
             .width('100%')
           }
@@ -305,7 +267,7 @@ export struct StatsContent {
 
         Row().width('100%').height(S.BOTTOM_BREATH)
       }
-      .padding({ left: S.LG, right: S.LG, top: S.XS })
+      .padding({ left: 16, right: 16, top: S.XS })
     }
     .width('100%').scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring).align(Alignment.TopStart)
   }
